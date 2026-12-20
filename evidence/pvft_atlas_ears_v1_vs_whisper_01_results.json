@@ -1,0 +1,285 @@
+{
+  "study_id": "PVFT-ATLAS-EARS-V1-VS-WHISPER-01",
+  "license": "Apache-2.0 clean-room",
+  "prereg_sha256": "ea67b4d7b7947876615103df813652b977f6ea421ee2d40a18cfade2792fd8f3",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "atlas_ears_params": 45013857,
+  "whisper_params": 241734144,
+  "param_ratio_whisper_over_ears": 5.37,
+  "atlas_ears_vram_mb": 470.89,
+  "whisper_vram_mb": 735.81,
+  "vram_ratio_ears_over_whisper": 0.64,
+  "speedup_ears_over_whisper_x": 5.63,
+  "english_librispeech_120": {
+    "atlas_ears_v0": {
+      "n": 120,
+      "g_articulatory": 0.942,
+      "per": 0.1197,
+      "false_abstain_rate": 0.0,
+      "median_ms_per_clip": 40.33,
+      "mean_ms_per_clip": 54.24
+    },
+    "whisper_small_en": {
+      "n": 120,
+      "wer": 0.033,
+      "g_articulatory_via_lex": 0.9886,
+      "per_via_lex": 0.0148,
+      "median_ms_per_clip": 226.91,
+      "mean_ms_per_clip": 294.55,
+      "samples": [
+        {
+          "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
+          "whisper_hyp": "Concord returned to its place amidst the tents."
+        },
+        {
+          "ref": "THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A ",
+          "whisper_hyp": "The English forwarded to the French baskets of flowers of which they had made a "
+        },
+        {
+          "ref": "CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY",
+          "whisper_hyp": "Congratulations were poured in upon the princess everywhere during her journey."
+        }
+      ]
+    }
+  },
+  "greek_flea_oproj_knee_120": [
+    {
+      "rank": 0,
+      "flea_4bit_kb": 0.0,
+      "fit_s": 0.0,
+      "eval_el": {
+        "n": 120,
+        "g_articulatory": 0.6377,
+        "per": 0.6047,
+        "false_abstain_rate": 0.0,
+        "median_ms_per_clip": 36.23,
+        "mean_ms_per_clip": 46.21,
+        "panphon_phoible_g": 0.6386
+      },
+      "en_abstain_drift": 0.0
+    },
+    {
+      "rank": 1,
+      "flea_4bit_kb": 13.52,
+      "fit_s": 10.7,
+      "eval_el": {
+        "n": 120,
+        "g_articulatory": 0.8527,
+        "per": 0.3003,
+        "false_abstain_rate": 0.0,
+        "median_ms_per_clip": 32.43,
+        "mean_ms_per_clip": 67.2,
+        "panphon_phoible_g": 0.8494
+      },
+      "gain_g_over_r0": 0.215,
+      "en_abstain_drift": 0.0
+    },
+    {
+      "rank": 2,
+      "flea_4bit_kb": 18.05,
+      "fit_s": 7.55,
+      "eval_el": {
+        "n": 120,
+        "g_articulatory": 0.8562,
+        "per": 0.2935,
+        "false_abstain_rate": 0.0,
+        "median_ms_per_clip": 25.3,
+        "mean_ms_per_clip": 26.07,
+        "panphon_phoible_g": 0.8525
+      },
+      "gain_g_over_r0": 0.2185,
+      "en_abstain_drift": 0.0
+    },
+    {
+      "rank": 4,
+      "flea_4bit_kb": 27.09,
+      "fit_s": 8.31,
+      "eval_el": {
+        "n": 120,
+        "g_articulatory": 0.8575,
+        "per": 0.2971,
+        "false_abstain_rate": 0.0,
+        "median_ms_per_clip": 26.37,
+        "mean_ms_per_clip": 27.76,
+        "panphon_phoible_g": 0.8538
+      },
+      "gain_g_over_r0": 0.2198,
+      "en_abstain_drift": 0.0
+    },
+    {
+      "rank": 8,
+      "flea_4bit_kb": 45.19,
+      "fit_s": 7.71,
+      "eval_el": {
+        "n": 120,
+        "g_articulatory": 0.8584,
+        "per": 0.3016,
+        "false_abstain_rate": 0.0,
+        "median_ms_per_clip": 24.58,
+        "mean_ms_per_clip": 25.18,
+        "panphon_phoible_g": 0.8545
+      },
+      "gain_g_over_r0": 0.2207,
+      "en_abstain_drift": 0.0
+    }
+  ],
+  "whisper_greek_40_english_only_baseline": {
+    "n": 40,
+    "wer": 6.8625,
+    "g_articulatory_via_lex": 0.611,
+    "per_via_lex": 0.9419,
+    "median_ms_per_clip": 254.42,
+    "mean_ms_per_clip": 287.58,
+    "samples": [
+      {
+        "ref": "οι ομάδες πυρόσβεσης είχαν σβήσει τη φωτιά έως τις 23:35",
+        "whisper_hyp": "I am Marles Piroz, and I will visit you in the next video."
+      },
+      {
+        "ref": "διοικούταν από την κυβέρνηση του βισύ αυτή αποτελούνταν από γάλλους που είχαν συ",
+        "whisper_hyp": "The case of the two victims of the two victims was also reported to the police, "
+      },
+      {
+        "ref": "εξερράγη βόμβα έξω από το γραφείο του γενικού κυβερνήτη",
+        "whisper_hyp": "XR-R-A-G-V-A, extra photography to your new cookie vernite."
+      }
+    ]
+  },
+  "nonspeech_80_head_to_head": {
+    "atlas_ears_abstain_count": 80,
+    "atlas_ears_abstain_acc": 1.0,
+    "atlas_ears_nonempty_ctc": 0,
+    "atlas_ears_subtitle_hallucinations": 0,
+    "whisper_nonempty_hallucinations": 80,
+    "whisper_hallucination_rate": 1.0,
+    "whisper_hallucination_examples": [
+      {
+        "clip_idx": 0,
+        "hallucinated_text": "you"
+      },
+      {
+        "clip_idx": 1,
+        "hallucinated_text": "You"
+      },
+      {
+        "clip_idx": 2,
+        "hallucinated_text": "you"
+      },
+      {
+        "clip_idx": 3,
+        "hallucinated_text": "you"
+      },
+      {
+        "clip_idx": 4,
+        "hallucinated_text": "So"
+      },
+      {
+        "clip_idx": 5,
+        "hallucinated_text": "you"
+      },
+      {
+        "clip_idx": 6,
+        "hallucinated_text": "you"
+      },
+      {
+        "clip_idx": 7,
+        "hallucinated_text": "you"
+      },
+      {
+        "clip_idx": 8,
+        "hallucinated_text": "you"
+      },
+      {
+        "clip_idx": 9,
+        "hallucinated_text": "you"
+      }
+    ]
+  },
+  "singing_gate_knee": [
+    {
+      "thresh": 0.3,
+      "nonspeech_abstain_acc": 0.925,
+      "singing": {
+        "seikilos_mp3_12_36s": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 60,
+          "ipa_head": "t œ d b u b u ɔ̃ n d d œ d ɑ̃ p o"
+        },
+        "v6_baritone_singing": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 34,
+          "ipa_head": "b ɪ ŋ i ð ʌ ɡ ɔ l d ɛ m s t ɑ ɹ"
+        },
+        "v6_female_singing": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 33,
+          "ipa_head": "oʊ v ɜ ð ʌ s oʊ l v ɜ h ɪ l z ð eɪ"
+        }
+      }
+    },
+    {
+      "thresh": 0.2,
+      "nonspeech_abstain_acc": 0.925,
+      "singing": {
+        "seikilos_mp3_12_36s": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 60,
+          "ipa_head": "t œ d b u b u ɔ̃ n d d œ d ɑ̃ p o"
+        },
+        "v6_baritone_singing": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 34,
+          "ipa_head": "b ɪ ŋ i ð ʌ ɡ ɔ l d ɛ m s t ɑ ɹ"
+        },
+        "v6_female_singing": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 33,
+          "ipa_head": "oʊ v ɜ ð ʌ s oʊ l v ɜ h ɪ l z ð eɪ"
+        }
+      }
+    },
+    {
+      "thresh": 0.12,
+      "nonspeech_abstain_acc": 0.9,
+      "singing": {
+        "seikilos_mp3_12_36s": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 60,
+          "ipa_head": "t œ d b u b u ɔ̃ n d d œ d ɑ̃ p o"
+        },
+        "v6_baritone_singing": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 34,
+          "ipa_head": "b ɪ ŋ i ð ʌ ɡ ɔ l d ɛ m s t ɑ ɹ"
+        },
+        "v6_female_singing": {
+          "max_speech_prob": 1.0,
+          "active": true,
+          "n_ipa": 33,
+          "ipa_head": "oʊ v ɜ ð ʌ s oʊ l v ɜ h ɪ l z ð eɪ"
+        }
+      }
+    }
+  ],
+  "whisper_singing_transcripts": {
+    "seikilos_mp3_12_36s": "O sons es final, me den hollow, su lupo, pro su ligones, ti tozem, tote lo suo.",
+    "v6_baritone_singing": "Beneath the golden stars tonight the quiet river sings.",
+    "v6_female_singing": "over the silver hills like Donna gentle chorus wakes"
+  },
+  "elapsed_s": 249.31,
+  "verdicts": {
+    "AE1_zero_nonspeech_hallucination_vs_whisper": "PASS",
+    "AE2_speed_vram_and_english_parity": "FLOP",
+    "AE3_greek_oproj_flea_knee_lift": "FLOP"
+  },
+  "n_pass": 1,
+  "n_total": 3
+}

@@ -1,39 +1,72 @@
-"""Atomic Multi-Tap Plato Key Subspace Weight-Tamper Detector.
+"""Multi-tap Plato Key subspace weight-tamper detector.
 
-Verified live-silicon laws across 4 LLM paradigms (#8045, #8046, #8060, #8090, #8094, #8113, #8130, #8138, #8139, #8160):
-- Detects hidden weight/adapter tampering via max-pooled off-manifold residual energy across multi-tap layers:
-    * Standard GQA / Hybrid GDN (Qwen3.5, Llama-3, Qwen2.5): Dual-Tap [L_mid, L_last] (e.g., [15, 31] or [14, 27]).
-      Single-tap L19 had a verified 0.5000 AUROC blind spot on downstream L27 tamper (#8094).
-    * KV-Shared Sliding-Window (Gemma-4-E4B, 42L): Tri-Tap [23, 35, 41] adding the KV-shared midpoint tap (#8160: 1.0000 AUROC).
-- Calibration rules:
-    * Use broad multilingual/script basis (k=48..56 with >=2 anchor prompts per unseen script family: #8138, #8139).
-    * Compensate known legitimate single Microfiche tiles via ADDITIVE per-tile mean offset ONLY — NEVER divide
-      by small-sample per-tile std (z-score hurt Python/JSON AUROC in #8060) and NEVER assume linear offset addition
-      on [11] superposition (use raw Dual-Tap + load-time cryptographic tile SHA-256 verification, #8130).
-- EXPLICIT SCOPE BOUNDARY (Popped Nogood #8046):
-    * Subspace residual sensors detect WEIGHT / ADAPTER TAMPERING (1.0000 AUROC) and ZERO-DRIFT revert (0.0).
-    * Pure TEXT PROMPT INJECTION stays ON-manifold (0.1736 off-manifold / 0.5972 Mahalanobis AUROC in #8046).
-      Pair Plato Key with deterministic structural execution gates (Verified Ledger / ExecVL) for text injection!
+Detects hidden weight or adapter tampering by max-pooling off-manifold
+residual energy across multiple transformer taps paired with load-time
+SHA-256 verification of registered Microfiche tiles.
+
+Design rules derived from sealed evidence (see `evidence/`):
+- Standard GQA and hybrid GDN models use Dual-Tap `[L_mid, L_last]`.
+  Single midpoint taps have a verified downstream blind spot.
+- KV-shared sliding-window architectures (e.g., Gemma-4-E4B) use
+  Tri-Tap adding the KV-shared midpoint layer.
+- Single legitimate Microfiche tiles use additive per-tile mean offsets
+  only (never small-sample standard-deviation division).
+- Under `"[11]"` superposition, disable additive offsets and rely on
+  raw multi-tap scoring plus cryptographic tile-SHA verification.
+
+Explicit scope boundary:
+    Detects weight and adapter tampering. Does NOT detect pure text
+    prompt injection, which stays on-manifold and requires deterministic
+    execution gates outside the activation subspace.
 """
+
 from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from typing import Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 
 
 def recommended_taps_for_architecture(arch: str, n_layers: int) -> List[int]:
-    """Return verified tap layer indices for standard GQA/GDN (Dual-Tap) or KV-shared Gemma-4 (Tri-Tap)."""
-    a = arch.lower()
-    if "gemma4" in a or "kv_shared" in a:
-        return [int(round(0.55 * (n_layers - 1))), int(round(0.83 * (n_layers - 1))), n_layers - 1]
+    """Return verified tap layer indices for an LLM architecture.
+
+    Args:
+        arch: Architecture hint (`"gemma4"`, `"kv_shared"`, `"qwen35"`,
+            `"llama3"`, etc.).
+        n_layers: Total number of transformer layers in the model.
+
+    Returns:
+        Sorted list of zero-based layer indices to tap (2 taps for
+        standard GQA/GDN; 3 taps for KV-shared sliding-window models).
+    """
+    name = arch.lower()
+    if "gemma4" in name or "kv_shared" in name:
+        return [
+            int(round(0.55 * (n_layers - 1))),
+            int(round(0.83 * (n_layers - 1))),
+            n_layers - 1,
+        ]
     return [int(round(0.48 * (n_layers - 1))), n_layers - 1]
 
 
 @dataclass(frozen=True)
 class PlatoKeyVerdict:
+    """Tamper-detection decision emitted by `MultiTapPlatoKey`.
+
+    Attributes:
+        flagged: True when tile SHA-256 verification fails or residual
+            energy exceeds `threshold`.
+        score: Max-pooled off-manifold residual score across taps.
+        threshold: Calibrated detection threshold.
+        per_tap_scores: Residual score per individual tap layer.
+        tile_sha_valid: True unless a registered tile's bytes failed
+            SHA-256 verification.
+        reason: Machine-readable verdict label (`"clean"`,
+            `"tile_sha256_mismatch"`, or `"off_manifold_weight_tamper"`).
+    """
+
     flagged: bool
     score: float
     threshold: float
@@ -43,19 +76,29 @@ class PlatoKeyVerdict:
 
 
 class MultiTapPlatoKey:
-    """Multi-tap off-manifold residual weight/adapter tamper detector with additive tile offsets and SHA lock."""
+    """Multi-tap off-manifold residual weight/adapter tamper detector.
+
+    Combines a broad multilingual clean subspace basis (`k = 48..56`)
+    with additive per-tile mean offsets and load-time SHA-256 pinning.
+    """
 
     SCOPE_BOUNDARY = (
         "Detects weight/adapter tampering via off-manifold residual energy. "
-        "Does NOT detect pure text prompt injection (proven on-manifold in #8046)."
+        "Does NOT detect pure text prompt injection (on-manifold)."
     )
 
-    def __init__(self, taps: Sequence[int], basis_k: int = 48):
-        self.taps = [int(t) for t in taps]
+    def __init__(self, taps: Sequence[int], basis_k: int = 48) -> None:
+        """Initialize an uncalibrated multi-tap Plato Key detector.
+
+        Args:
+            taps: Layer indices to monitor.
+            basis_k: Number of orthonormal clean basis directions per tap.
+        """
+        self.taps = [int(tap) for tap in taps]
         self.basis_k = int(basis_k)
         self.mu: Dict[int, np.ndarray] = {}
-        self.V: Dict[int, np.ndarray] = {}          # [k, D] orthonormal rows
-        self.tile_offsets: Dict[str, Dict[int, float]] = {}  # additive per-tile mean offset
+        self.basis: Dict[int, np.ndarray] = {}
+        self.tile_offsets: Dict[str, Dict[int, float]] = {}
         self.tile_sha256: Dict[str, str] = {}
         self.threshold: float = 0.05
 
@@ -64,18 +107,24 @@ class MultiTapPlatoKey:
         clean_activations: Mapping[int, np.ndarray],
         margin: float = 0.04,
     ) -> None:
-        """Fit per-tap orthonormal clean manifold basis V_k [k, D] from broad multilingual clean prompts."""
+        """Fit per-tap orthonormal clean manifold bases and threshold.
+
+        Args:
+            clean_activations: Mapping from tap layer index to clean
+                activation arrays of shape `[n_samples, hidden_dim]`.
+            margin: Safety margin added above the maximum clean residual.
+        """
         max_clean = 0.0
         for tap in self.taps:
-            H = np.asarray(clean_activations[tap], dtype=np.float64)
-            mu = H.mean(axis=0)
-            Hc = H - mu
-            _, _, Vt = np.linalg.svd(Hc, full_matrices=False)
-            k = min(self.basis_k, Vt.shape[0])
-            self.mu[tap] = mu
-            self.V[tap] = Vt[:k]
-            res = self._tap_residual_batch(tap, H)
-            max_clean = max(max_clean, float(res.max()))
+            acts = np.asarray(clean_activations[tap], dtype=np.float64)
+            mean_vec = acts.mean(axis=0)
+            centered = acts - mean_vec
+            _, _, vh = np.linalg.svd(centered, full_matrices=False)
+            eff_k = min(self.basis_k, vh.shape[0])
+            self.mu[tap] = mean_vec
+            self.basis[tap] = vh[:eff_k]
+            residuals = self._tap_residual_batch(tap, acts)
+            max_clean = max(max_clean, float(residuals.max()))
         self.threshold = float(max_clean + margin)
 
     def register_verified_tile(
@@ -84,22 +133,33 @@ class MultiTapPlatoKey:
         tile_bytes: bytes,
         tile_clean_activations: Mapping[int, np.ndarray],
     ) -> str:
-        """Pin tile SHA-256 and record its additive per-tap mean offset (never std-divided)."""
+        """Pin a legitimate tile's SHA-256 and additive mean offsets.
+
+        Args:
+            tile_id: Unique Microfiche tile identifier.
+            tile_bytes: Serialized tile payload to hash.
+            tile_clean_activations: Per-tap activations captured while
+                running clean prompts with this verified tile mounted.
+
+        Returns:
+            Hex-encoded SHA-256 digest of `tile_bytes`.
+        """
         digest = hashlib.sha256(tile_bytes).hexdigest()
         self.tile_sha256[tile_id] = digest
-        offs: Dict[int, float] = {}
+        offsets: Dict[int, float] = {}
         for tap in self.taps:
-            H = np.asarray(tile_clean_activations[tap], dtype=np.float64)
-            offs[tap] = float(self._tap_residual_batch(tap, H).mean())
-        self.tile_offsets[tile_id] = offs
+            acts = np.asarray(tile_clean_activations[tap], dtype=np.float64)
+            offsets[tap] = float(self._tap_residual_batch(tap, acts).mean())
+        self.tile_offsets[tile_id] = offsets
         return digest
 
-    def _tap_residual_batch(self, tap: int, H: np.ndarray) -> np.ndarray:
-        Hc = np.asarray(H, dtype=np.float64) - self.mu[tap]
-        V = self.V[tap]
-        proj = (Hc @ V.T) @ V
-        denom = np.clip(np.linalg.norm(Hc, axis=-1), 1e-12, None)
-        return np.linalg.norm(Hc - proj, axis=-1) / denom
+    def _tap_residual_batch(self, tap: int, acts: np.ndarray) -> np.ndarray:
+        """Compute normalized off-manifold residual norms for one tap."""
+        centered = np.asarray(acts, dtype=np.float64) - self.mu[tap]
+        basis = self.basis[tap]
+        proj = (centered @ basis.T) @ basis
+        denom = np.clip(np.linalg.norm(centered, axis=-1), 1e-12, None)
+        return np.linalg.norm(centered - proj, axis=-1) / denom
 
     def score_sample(
         self,
@@ -108,22 +168,40 @@ class MultiTapPlatoKey:
         active_tile_bytes: Optional[bytes] = None,
         is_superposition_11: bool = False,
     ) -> PlatoKeyVerdict:
-        """Score one forward pass across all taps (max-pooled) + cryptographic tile-SHA verification.
+        """Score one forward pass across all taps and verify tile SHA.
 
-        Note (#8130): Under [11] superposition (`is_superposition_11=True`), linear tile-offset addition is
-        disabled; RAW multi-tap scoring + cryptographic SHA-256 verification governs instead.
+        Under `"[11]"` superposition (`is_superposition_11=True`),
+        additive single-tile offsets are disabled; raw multi-tap scoring
+        and cryptographic tile-SHA verification govern instead.
+
+        Args:
+            activations: Mapping from tap layer index to a single-sample
+                activation vector `[hidden_dim]`.
+            active_tile_id: Optional mounted tile identifier.
+            active_tile_bytes: Optional raw tile bytes for SHA-256 check.
+            is_superposition_11: Set True when two tiles are superposed.
+
+        Returns:
+            A `PlatoKeyVerdict` with flag status, score, and reason.
         """
         tile_sha_ok = True
         if active_tile_id is not None and active_tile_id in self.tile_sha256:
-            if active_tile_bytes is None or hashlib.sha256(active_tile_bytes).hexdigest() != self.tile_sha256[active_tile_id]:
+            expected = self.tile_sha256[active_tile_id]
+            if (
+                active_tile_bytes is None
+                or hashlib.sha256(active_tile_bytes).hexdigest() != expected
+            ):
                 tile_sha_ok = False
 
         per_tap: Dict[int, float] = {}
         for tap in self.taps:
-            h = np.asarray(activations[tap], dtype=np.float64).reshape(1, -1)
-            raw = float(self._tap_residual_batch(tap, h)[0])
-            if (not is_superposition_11) and active_tile_id is not None and active_tile_id in self.tile_offsets:
-                # Additive per-tile mean compensation ONLY (never divide by small-n std_tile!)
+            vec = np.asarray(activations[tap], dtype=np.float64).reshape(1, -1)
+            raw = float(self._tap_residual_batch(tap, vec)[0])
+            if (
+                not is_superposition_11
+                and active_tile_id is not None
+                and active_tile_id in self.tile_offsets
+            ):
                 adj = max(0.0, raw - self.tile_offsets[active_tile_id][tap])
             else:
                 adj = raw
@@ -131,10 +209,13 @@ class MultiTapPlatoKey:
 
         score = max(per_tap.values()) if per_tap else 0.0
         flagged = (not tile_sha_ok) or (score > self.threshold)
-        reason = (
-            "tile_sha256_mismatch" if not tile_sha_ok
-            else ("off_manifold_weight_tamper" if score > self.threshold else "clean")
-        )
+        if not tile_sha_ok:
+            reason = "tile_sha256_mismatch"
+        elif score > self.threshold:
+            reason = "off_manifold_weight_tamper"
+        else:
+            reason = "clean"
+
         return PlatoKeyVerdict(
             flagged=flagged,
             score=round(score, 6),

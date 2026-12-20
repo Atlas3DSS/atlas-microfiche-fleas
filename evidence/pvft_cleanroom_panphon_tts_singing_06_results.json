@@ -1,0 +1,201 @@
+{
+  "study_id": "PVFT-CLEANROOM-PANPHON-TTS-SINGING-06",
+  "license": "Apache-2.0 clean-room",
+  "prereg_sha256": "54171b4fe86cd0b9c8514fcf664f86d4dcd9842b24ad46485258b475cb40324f",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "panphon_skeleton_4bit_kb": 223.59,
+  "arms": {
+    "v5_jitter_control": {
+      "skel_wer": 0.2537,
+      "flea_wer": 0.2943,
+      "flea_wins_mfcc13": "6/6",
+      "mfcc13_skel": 0.0625,
+      "mfcc13_flea": 0.8656,
+      "mfcc13_cross_null": 0.0438,
+      "per_speaker": [
+        {
+          "spk": "1272",
+          "wer_skel": 0.2569,
+          "wer_flea": 0.3909,
+          "mfcc_skel": -0.4597,
+          "mfcc_flea": 0.9377,
+          "flea_won": true
+        },
+        {
+          "spk": "1988",
+          "wer_skel": 0.0938,
+          "wer_flea": 0.0938,
+          "mfcc_skel": 0.6719,
+          "mfcc_flea": 0.9112,
+          "flea_won": true
+        },
+        {
+          "spk": "1995",
+          "wer_skel": 0.5625,
+          "wer_flea": 0.4,
+          "mfcc_skel": 0.1163,
+          "mfcc_flea": 0.9228,
+          "flea_won": true
+        },
+        {
+          "spk": "260",
+          "wer_skel": 0.1179,
+          "wer_flea": 0.1304,
+          "mfcc_skel": 0.4619,
+          "mfcc_flea": 0.7263,
+          "flea_won": true
+        },
+        {
+          "spk": "2803",
+          "wer_skel": 0.2143,
+          "wer_flea": 0.2857,
+          "mfcc_skel": 0.0938,
+          "mfcc_flea": 0.8912,
+          "flea_won": true
+        },
+        {
+          "spk": "3752",
+          "wer_skel": 0.2769,
+          "wer_flea": 0.4654,
+          "mfcc_skel": -0.5091,
+          "mfcc_flea": 0.8045,
+          "flea_won": true
+        }
+      ]
+    },
+    "v6_smooth_vocoder_id_only": {
+      "skel_wer": 0.2763,
+      "flea_wer": 0.2882,
+      "flea_wins_mfcc13": "6/6",
+      "mfcc13_skel": 0.1155,
+      "mfcc13_flea": 0.88,
+      "mfcc13_cross_null": 0.0693,
+      "per_speaker": [
+        {
+          "spk": "1272",
+          "wer_skel": 0.2569,
+          "wer_flea": 0.3284,
+          "mfcc_skel": -0.4322,
+          "mfcc_flea": 0.925,
+          "flea_won": true
+        },
+        {
+          "spk": "1988",
+          "wer_skel": 0.1938,
+          "wer_flea": 0.0938,
+          "mfcc_skel": 0.6173,
+          "mfcc_flea": 0.9043,
+          "flea_won": true
+        },
+        {
+          "spk": "1995",
+          "wer_skel": 0.6752,
+          "wer_flea": 0.5,
+          "mfcc_skel": 0.1556,
+          "mfcc_flea": 0.9361,
+          "flea_won": true
+        },
+        {
+          "spk": "260",
+          "wer_skel": 0.1179,
+          "wer_flea": 0.1804,
+          "mfcc_skel": 0.4367,
+          "mfcc_flea": 0.6896,
+          "flea_won": true
+        },
+        {
+          "spk": "2803",
+          "wer_skel": 0.1786,
+          "wer_flea": 0.25,
+          "mfcc_skel": 0.2895,
+          "mfcc_flea": 0.9153,
+          "flea_won": true
+        },
+        {
+          "spk": "3752",
+          "wer_skel": 0.2353,
+          "wer_flea": 0.3769,
+          "mfcc_skel": -0.3738,
+          "mfcc_flea": 0.9094,
+          "flea_won": true
+        }
+      ]
+    },
+    "v6_panphon24_aligned": {
+      "skel_wer": 0.2234,
+      "flea_wer": 0.241,
+      "flea_wins_mfcc13": "6/6",
+      "mfcc13_skel": 0.1687,
+      "mfcc13_flea": 0.8889,
+      "mfcc13_cross_null": 0.0597,
+      "per_speaker": [
+        {
+          "spk": "1272",
+          "wer_skel": 0.3413,
+          "wer_flea": 0.2649,
+          "mfcc_skel": -0.1957,
+          "mfcc_flea": 0.9225,
+          "flea_won": true
+        },
+        {
+          "spk": "1988",
+          "wer_skel": 0.125,
+          "wer_flea": 0.125,
+          "mfcc_skel": 0.4295,
+          "mfcc_flea": 0.8735,
+          "flea_won": true
+        },
+        {
+          "spk": "1995",
+          "wer_skel": 0.3816,
+          "wer_flea": 0.5316,
+          "mfcc_skel": 0.1647,
+          "mfcc_flea": 0.9053,
+          "flea_won": true
+        },
+        {
+          "spk": "260",
+          "wer_skel": 0.0982,
+          "wer_flea": 0.1661,
+          "mfcc_skel": 0.2414,
+          "mfcc_flea": 0.7853,
+          "flea_won": true
+        },
+        {
+          "spk": "2803",
+          "wer_skel": 0.2143,
+          "wer_flea": 0.1786,
+          "mfcc_skel": 0.4276,
+          "mfcc_flea": 0.9169,
+          "flea_won": true
+        },
+        {
+          "spk": "3752",
+          "wer_skel": 0.1801,
+          "wer_flea": 0.1801,
+          "mfcc_skel": -0.0554,
+          "mfcc_flea": 0.9299,
+          "flea_won": true
+        }
+      ]
+    }
+  },
+  "singing_wers": {
+    "spk1272_baritone": 0.0,
+    "spk1988_female": 0.3
+  },
+  "singing_zero_clip": true,
+  "exported_files": {
+    "skeleton": "atlas_tts_v6_panphon_skeleton_int4.safetensors",
+    "spk1272": "atlas_tts_v6_panphon_spk1272_flea_int4.safetensors",
+    "spk1988": "atlas_tts_v6_panphon_spk1988_flea_int4.safetensors"
+  },
+  "elapsed_s": 155.22,
+  "verdicts": {
+    "W6_1_smooth_vocoder_cuts_wer_below_v5": "FLOP",
+    "W6_2_panphon24_voiced_flea_wins_6of6_speaker_shift": "PASS",
+    "W6_3_expressive_singing_zero_clip_low_wer_and_exports": "PASS"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}

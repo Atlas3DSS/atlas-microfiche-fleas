@@ -1,27 +1,46 @@
-"""Atomic QR-SVD + Symmetric 4-Bit LoRA Flea Distiller & Step-Scheduled Subspace Foveation.
+"""QR-SVD 4-bit LoRA Flea distiller and step-scheduled foveation.
 
-Reduces multi-gigabyte LoRA stacks (e.g., 2,254 MB -> 22.1 MB = 102x; 7,703 MB -> 40.7 MB = 189x)
-via exact reduced-QR + core-SVD factorization followed by balanced sqrt(S) factor scaling and
-symmetric signed INT4 [-7, +7] offset-+8 uint8 nibble packing (2 values/byte).
+Compresses low-rank LoRA adapters via exact reduced-QR plus core-SVD
+factorization, balanced square-root singular scaling, and symmetric
+signed INT4 ([-7, +7]) offset-+8 uint8 nibble packing (2 values/byte).
 
-Verified empirical boundaries:
-- Valid on low-rank LoRA adapters (typical rank 16-384, energy captured 40%-99%).
-- Invalid on full-weight SFT diffs (captured only 2.03% Frobenius energy across 185 matrices in #8071).
-- Adaptive rank allocation (higher rank for discrete spatial/layout LoRAs, lower rank for continuous
-  style/lighting LoRAs) beats iso-size uniform rank allocation (#8188: 0.9587 vs 0.9454 mean cos).
-- Step-scheduled subspace foveation ([0.0, 0.55] on 2-NFE refiner) unlocks free motion composition on
-  step 0 while applying high-frequency texture sharpening on step 1 (#8180: vFree 0.8511 vs 0.3243).
+Empirical scope boundaries (see evidence/ JSON receipts):
+- Valid on low-rank LoRA adapters (typically rank 16-384).
+- Invalid on full-weight SFT diffs (captured ~2.0% energy across 185
+  matrices; `FleaDistillReport.full_sft_warning` flags low energy).
+- Adaptive rank allocation (higher rank on discrete layout LoRAs,
+  lower rank on continuous style LoRAs) improves iso-size fidelity.
+- Step-scheduled subspace foveation ([0.0, 0.55] on 2-NFE refiners)
+  skips refinement on step 0 and sharpens detail on step 1.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Mapping, Optional, Tuple
+from typing import Dict, List, Mapping, Optional, Tuple
 
 import torch
 
 
 @dataclass(frozen=True)
 class FleaDistillReport:
+    """Summary metrics emitted by `distill_lora_state_dict`.
+
+    Attributes:
+        n_pairs: Number of LoRA (A, B) layer pairs distilled.
+        rank: Default target rank requested for distillation.
+        total_raw_params: Total low-rank parameters retained before
+            4-bit packing.
+        packed_bytes: Total serialized bytes across packed nibbles
+            and FP16 scales.
+        energy_retained: Fraction of total Frobenius squared energy
+            captured by the truncated singular values.
+        max_pack_roundtrip_err: Maximum absolute difference between
+            dequantized values and unpacked INT4 nibbles.
+        full_sft_warning: True when retained energy falls below 10%,
+            indicating a high-rank diff unsuitable for Flea SVD.
+    """
+
     n_pairs: int
     rank: int
     total_raw_params: int
@@ -33,10 +52,25 @@ class FleaDistillReport:
 
 @dataclass(frozen=True)
 class StepSchedule:
-    """Per-diffusion-step scalar gain schedule for subspace foveation."""
+    """Per-diffusion-step scalar gain schedule for subspace foveation.
+
+    Attributes:
+        gains: Ordered per-step multiplier tuple clamped at the last
+            entry when `step_idx` exceeds the tuple length.
+    """
+
     gains: Tuple[float, ...]
 
     def gain_at(self, step_idx: int) -> float:
+        """Return the clamped scalar gain for a diffusion step index.
+
+        Args:
+            step_idx: Zero-based diffusion step index.
+
+        Returns:
+            Scalar multiplier for `step_idx`, defaulting to 1.0 if
+            `gains` is empty.
+        """
         if not self.gains:
             return 1.0
         idx = min(max(step_idx, 0), len(self.gains) - 1)
@@ -44,39 +78,62 @@ class StepSchedule:
 
     @classmethod
     def refiner_2nfe_unlocked(cls) -> "StepSchedule":
-        """Verified #8180 schedule: skip Refiner on step 0 (0 FLOPs, free pose), sharpen on step 1."""
+        """Return the 2-NFE schedule skipping step 0 and sharpening 1.
+
+        Returns:
+            A `StepSchedule` with gains `(0.0, 0.55)`.
+        """
         return cls((0.0, 0.55))
 
     @classmethod
     def pulse_4step(cls) -> "StepSchedule":
-        """Verified #8153 4-step kinetic impulse schedule."""
+        """Return the 4-step decaying kinetic impulse schedule.
+
+        Returns:
+            A `StepSchedule` with gains `(1.35, 1.15, 0.85, 0.65)`.
+        """
         return cls((1.35, 1.15, 0.85, 0.65))
 
 
-def pack_int4_nibbles(M: torch.Tensor, dim: int = 0) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Quantize M to signed INT4 [-7, +7] with FP16 scales along `dim`, packed into uint8 offset-+8 nibbles.
+def pack_int4_nibbles(
+    matrix: torch.Tensor,
+    dim: int = 0,
+) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Pack a 2D float tensor into signed INT4 offset-+8 uint8 nibbles.
+
+    Quantizes each value to signed integers in [-7, +7] with FP16
+    per-column (`dim=0`) or per-row (`dim!=0`) scales, adds +8, and
+    packs pairs of 4-bit nibbles into contiguous uint8 bytes.
 
     Args:
-        M: 2D float tensor [R, C].
-        dim: Axis reduced to compute scale (0 = per-column scale [C]; -1/1 = per-row scale [R]).
+        matrix: Two-dimensional float tensor of shape `[rows, cols]`.
+        dim: Axis reduced to compute scales (`0` for per-column scales
+            of shape `[cols]`; any other value for per-row scales of
+            shape `[rows]`).
+
     Returns:
-        (packed_uint8, scale_fp16, dequantized_fp32)
+        Tuple `(packed_uint8, scale_fp16, dequantized_fp32)`.
     """
-    Mf = M.detach().float()
+    mat_f = matrix.detach().float()
     if dim == 0:
-        sc = (Mf.abs().amax(dim=0, keepdim=True).clamp(min=1e-12) / 7.0).to(torch.float16)
-        sc_1d = sc.squeeze(0).contiguous()
+        max_abs = mat_f.abs().amax(dim=0, keepdim=True).clamp(min=1e-12)
+        scale = (max_abs / 7.0).to(torch.float16)
+        scale_1d = scale.squeeze(0).contiguous()
     else:
-        sc = (Mf.abs().amax(dim=-1, keepdim=True).clamp(min=1e-12) / 7.0).to(torch.float16)
-        sc_1d = sc.squeeze(-1).contiguous()
-    sc_f = sc.float()
-    q = torch.clamp(torch.round(Mf / sc_f), -7.0, 7.0).to(torch.int16)
-    deq = q.float() * sc_f
-    flat = (q + 8).to(torch.uint8).reshape(-1)
+        max_abs = mat_f.abs().amax(dim=-1, keepdim=True).clamp(min=1e-12)
+        scale = (max_abs / 7.0).to(torch.float16)
+        scale_1d = scale.squeeze(-1).contiguous()
+    scale_f = scale.float()
+    quant = torch.clamp(torch.round(mat_f / scale_f), -7.0, 7.0).to(
+        torch.int16
+    )
+    dequant = quant.float() * scale_f
+    flat = (quant + 8).to(torch.uint8).reshape(-1)
     if flat.numel() % 2 == 1:
-        flat = torch.cat([flat, torch.full((1,), 8, dtype=torch.uint8, device=flat.device)])
+        pad = torch.full((1,), 8, dtype=torch.uint8, device=flat.device)
+        flat = torch.cat([flat, pad])
     packed = (flat[0::2] | (flat[1::2] << 4)).contiguous()
-    return packed, sc_1d, deq
+    return packed, scale_1d, dequant
 
 
 def unpack_int4_nibbles(
@@ -85,53 +142,83 @@ def unpack_int4_nibbles(
     shape: Tuple[int, int],
     dim: int = 0,
 ) -> torch.Tensor:
-    """Bit-exact inverse of pack_int4_nibbles returning float32 matrix of `shape`."""
-    n = int(shape[0]) * int(shape[1])
-    lo = (packed & 0x0F).to(torch.int16) - 8
-    hi = ((packed >> 4) & 0x0F).to(torch.int16) - 8
-    vals = torch.stack([lo, hi], dim=1).reshape(-1)[:n].reshape(shape).float()
+    """Unpack INT4 nibbles produced by `pack_int4_nibbles` to float32.
+
+    Args:
+        packed: Contiguous uint8 tensor storing two offset-+8 nibbles
+            per byte.
+        scale: One-dimensional FP16 scale tensor.
+        shape: Target `(rows, cols)` matrix shape.
+        dim: Scale reduction axis matching `pack_int4_nibbles`.
+
+    Returns:
+        Dequantized float32 tensor of shape `shape`.
+    """
+    n_elems = int(shape[0]) * int(shape[1])
+    low = (packed & 0x0F).to(torch.int16) - 8
+    high = ((packed >> 4) & 0x0F).to(torch.int16) - 8
+    vals = torch.stack([low, high], dim=1).reshape(-1)[:n_elems]
+    vals = vals.reshape(shape).float()
     if dim == 0:
         return vals * scale.float().unsqueeze(0)
     return vals * scale.float().unsqueeze(-1)
 
 
-def _find_lora_pairs(sd: Mapping[str, torch.Tensor]) -> List[Tuple[str, str, str, Optional[str]]]:
-    """Detect standard (.lora_A.weight/.lora_B.weight) and (.lora_down.weight/.lora_up.weight) pairs."""
-    pairs = []
-    for k in sorted(sd.keys()):
-        if k.endswith(".lora_A.weight"):
-            pref = k[: -len(".lora_A.weight")]
-            bk = pref + ".lora_B.weight"
-            if bk in sd:
-                ak = pref + ".alpha" if (pref + ".alpha") in sd else None
-                pairs.append((pref, k, bk, ak))
-        elif k.endswith(".lora_down.weight"):
-            pref = k[: -len(".lora_down.weight")]
-            bk = pref + ".lora_up.weight"
-            if bk in sd:
-                ak = pref + ".alpha" if (pref + ".alpha") in sd else None
-                pairs.append((pref, k, bk, ak))
+def _find_lora_pairs(
+    state_dict: Mapping[str, torch.Tensor],
+) -> List[Tuple[str, str, str, Optional[str]]]:
+    """Detect LoRA (A, B) or (down, up) tensor key pairs in order."""
+    pairs: List[Tuple[str, str, str, Optional[str]]] = []
+    for key in sorted(state_dict.keys()):
+        if key.endswith(".lora_A.weight"):
+            prefix = key[: -len(".lora_A.weight")]
+            b_key = prefix + ".lora_B.weight"
+            if b_key in state_dict:
+                a_key = prefix + ".alpha"
+                alpha = a_key if a_key in state_dict else None
+                pairs.append((prefix, key, b_key, alpha))
+        elif key.endswith(".lora_down.weight"):
+            prefix = key[: -len(".lora_down.weight")]
+            b_key = prefix + ".lora_up.weight"
+            if b_key in state_dict:
+                a_key = prefix + ".alpha"
+                alpha = a_key if a_key in state_dict else None
+                pairs.append((prefix, key, b_key, alpha))
     return pairs
 
 
 def distill_lora_state_dict(
-    sd: Mapping[str, torch.Tensor],
+    state_dict: Mapping[str, torch.Tensor],
     rank: int = 4,
     device: Optional[torch.device] = None,
     use_alpha: bool = True,
     per_prefix_rank: Optional[Mapping[str, int]] = None,
-) -> Tuple[Dict[str, torch.Tensor], Dict[str, torch.Tensor], FleaDistillReport]:
-    """Distill a LoRA state dict into a packed 4-bit Flea + dequantized runtime dict via QR-SVD.
+) -> Tuple[
+    Dict[str, torch.Tensor],
+    Dict[str, torch.Tensor],
+    FleaDistillReport,
+]:
+    """Distill a LoRA state dict into a 4-bit Flea via QR-SVD.
 
-    Exact math per layer delta W = (alpha/r) * B @ A:
-      B = Q_b R_b, A^T = Q_a R_a  (reduced QR)
-      R_b R_a^T = U_c diag(s) V_c^T
-      B_k = (Q_b U_c[:, :k]) * sqrt(s[:k])
-      A_k = ((Q_a V_c[:k, :]^T) * sqrt(s[:k]))^T
-      Pack B_k and A_k^T into symmetric INT4 [-7, +7] offset-+8 uint8 nibbles.
+    Per layer delta `W = (alpha / r) * B @ A`, computes reduced QR
+    factors `B = Q_b R_b` and `A^T = Q_a R_a`, runs SVD on the small
+    core `R_b R_a^T = U_c diag(s) V_c^T`, balances factors by
+    `sqrt(s[:k])`, and packs `B_k` and `A_k^T` into INT4 nibbles.
+
+    Args:
+        state_dict: Mapping containing LoRA A/B or down/up weights.
+        rank: Default target rank `k` for layers not listed in
+            `per_prefix_rank`.
+        device: Torch device used for QR and SVD math (defaults to CPU).
+        use_alpha: If True, fold `.alpha / r` scaling into `B` first.
+        per_prefix_rank: Optional mapping from layer prefix to custom
+            target rank for adaptive rank allocation.
+
+    Returns:
+        Tuple `(packed_state_dict, runtime_fp16_dict, report)`.
     """
     dev = device if device is not None else torch.device("cpu")
-    pairs = _find_lora_pairs(sd)
+    pairs = _find_lora_pairs(state_dict)
     packed_sd: Dict[str, torch.Tensor] = {}
     runtime_sd: Dict[str, torch.Tensor] = {}
     total_energy = 0.0
@@ -141,58 +228,81 @@ def distill_lora_state_dict(
     max_err = 0.0
 
     with torch.no_grad():
-        for pref, ak_w, bk_w, alpha_k in pairs:
-            A = sd[ak_w].to(device=dev, dtype=torch.float32)
-            B = sd[bk_w].to(device=dev, dtype=torch.float32)
-            if use_alpha and alpha_k is not None:
-                sc = float(sd[alpha_k].item()) / float(max(A.shape[0], 1))
-                if sc != 1.0:
-                    B = B * sc
-            Qb, Rb = torch.linalg.qr(B, mode="reduced")
-            Qa, Ra = torch.linalg.qr(A.T, mode="reduced")
-            Uc, s, Vhc = torch.linalg.svd(Rb @ Ra.T, full_matrices=False)
+        for prefix, a_key, b_key, alpha_key in pairs:
+            mat_a = state_dict[a_key].to(device=dev, dtype=torch.float32)
+            mat_b = state_dict[b_key].to(device=dev, dtype=torch.float32)
+            if use_alpha and alpha_key is not None:
+                scale = float(state_dict[alpha_key].item()) / float(
+                    max(mat_a.shape[0], 1)
+                )
+                if scale != 1.0:
+                    mat_b = mat_b * scale
 
-            rk = int(per_prefix_rank.get(pref, rank)) if per_prefix_rank else int(rank)
-            kk = min(max(rk, 1), int(s.shape[0]))
-            total_energy += float((s ** 2).sum().item())
-            captured_energy += float((s[:kk] ** 2).sum().item())
-
-            sq = torch.sqrt(s[:kk].clamp(min=1e-12))
-            Bk_f = (Qb @ Uc[:, :kk]) * sq.unsqueeze(0)          # [d_out, k]
-            Ak_t = (Qa @ Vhc[:kk, :].T) * sq.unsqueeze(0)       # [d_in, k]
-
-            pB, sB, deqB = pack_int4_nibbles(Bk_f, dim=0)
-            pA, sA, deqA_t = pack_int4_nibbles(Ak_t, dim=0)
-
-            recB = unpack_int4_nibbles(pB, sB, (Bk_f.shape[0], Bk_f.shape[1]), dim=0)
-            recA = unpack_int4_nibbles(pA, sA, (Ak_t.shape[0], Ak_t.shape[1]), dim=0)
-            max_err = max(
-                max_err,
-                float((recB - deqB).abs().max().item()),
-                float((recA - deqA_t).abs().max().item()),
+            q_b, r_b = torch.linalg.qr(mat_b, mode="reduced")
+            q_a, r_a = torch.linalg.qr(mat_a.T, mode="reduced")
+            u_c, s_val, vh_c = torch.linalg.svd(
+                r_b @ r_a.T, full_matrices=False
             )
 
-            packed_sd[pref + ".lora_B.q4"] = pB.cpu()
-            packed_sd[pref + ".lora_B.scale"] = sB.cpu()
-            packed_sd[pref + ".lora_B.shape"] = torch.tensor(list(Bk_f.shape), dtype=torch.int32)
-            packed_sd[pref + ".lora_A_T.q4"] = pA.cpu()
-            packed_sd[pref + ".lora_A_T.scale"] = sA.cpu()
-            packed_sd[pref + ".lora_A_T.shape"] = torch.tensor(list(Ak_t.shape), dtype=torch.int32)
+            target_r = (
+                int(per_prefix_rank.get(prefix, rank))
+                if per_prefix_rank
+                else int(rank)
+            )
+            k = min(max(target_r, 1), int(s_val.shape[0]))
+            total_energy += float((s_val ** 2).sum().item())
+            captured_energy += float((s_val[:k] ** 2).sum().item())
 
-            runtime_sd[pref + ".lora_A.weight"] = deqA_t.T.contiguous().to(torch.float16).cpu()
-            runtime_sd[pref + ".lora_B.weight"] = deqB.contiguous().to(torch.float16).cpu()
+            sq = torch.sqrt(s_val[:k].clamp(min=1e-12))
+            b_k = (q_b @ u_c[:, :k]) * sq.unsqueeze(0)
+            a_kt = (q_a @ vh_c[:k, :].T) * sq.unsqueeze(0)
 
-            total_params += int(Bk_f.numel() + Ak_t.numel())
-            packed_bytes += int(pB.nbytes + sB.nbytes + pA.nbytes + sA.nbytes)
+            p_b, s_b, deq_b = pack_int4_nibbles(b_k, dim=0)
+            p_a, s_a, deq_at = pack_int4_nibbles(a_kt, dim=0)
 
-    e_frac = captured_energy / max(total_energy, 1e-12)
+            rec_b = unpack_int4_nibbles(
+                p_b, s_b, (b_k.shape[0], b_k.shape[1]), dim=0
+            )
+            rec_a = unpack_int4_nibbles(
+                p_a, s_a, (a_kt.shape[0], a_kt.shape[1]), dim=0
+            )
+            max_err = max(
+                max_err,
+                float((rec_b - deq_b).abs().max().item()),
+                float((rec_a - deq_at).abs().max().item()),
+            )
+
+            packed_sd[prefix + ".lora_B.q4"] = p_b.cpu()
+            packed_sd[prefix + ".lora_B.scale"] = s_b.cpu()
+            packed_sd[prefix + ".lora_B.shape"] = torch.tensor(
+                list(b_k.shape), dtype=torch.int32
+            )
+            packed_sd[prefix + ".lora_A_T.q4"] = p_a.cpu()
+            packed_sd[prefix + ".lora_A_T.scale"] = s_a.cpu()
+            packed_sd[prefix + ".lora_A_T.shape"] = torch.tensor(
+                list(a_kt.shape), dtype=torch.int32
+            )
+
+            runtime_sd[prefix + ".lora_A.weight"] = (
+                deq_at.T.contiguous().to(torch.float16).cpu()
+            )
+            runtime_sd[prefix + ".lora_B.weight"] = (
+                deq_b.contiguous().to(torch.float16).cpu()
+            )
+
+            total_params += int(b_k.numel() + a_kt.numel())
+            packed_bytes += int(
+                p_b.nbytes + s_b.nbytes + p_a.nbytes + s_a.nbytes
+            )
+
+    energy_frac = captured_energy / max(total_energy, 1e-12)
     report = FleaDistillReport(
         n_pairs=len(pairs),
         rank=rank,
         total_raw_params=total_params,
         packed_bytes=packed_bytes,
-        energy_retained=round(e_frac, 6),
+        energy_retained=round(energy_frac, 6),
         max_pack_roundtrip_err=max_err,
-        full_sft_warning=(len(pairs) > 0 and e_frac < 0.10),
+        full_sft_warning=(len(pairs) > 0 and energy_frac < 0.10),
     )
     return packed_sd, runtime_sd, report

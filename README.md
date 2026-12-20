@@ -1,78 +1,169 @@
-# Atlas Microfiche & Fleas (`atlas-microfiche-fleas`)
+# Atlas Microfiche & Fleas
 
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+**Tiny, Read-Only 4-Bit Adapter Cards ("Microfiche") for Frozen AI Models — Video, Image, Language, Speech, and Singing.**
 
-Atomic Python tools, wire formats, runnable examples, and sealed live-silicon evidence (`35` S=0-verified waves across `4` LLM paradigms, `8` generative video/image pipelines, and a `206 KB` clean-room Apache-2.0 voice/singing Flea TTS stack).
-
-- **Downloadable Packed Artifacts & True-Motion Video/Audio Demos (Hugging Face):**
-  - Artifacts & Packed `.safetensors`: [`Atlas3D/atlas-microfiche-fleas`](https://huggingface.co/Atlas3D/atlas-microfiche-fleas)
-  - True-Motion MP4 Demos, Uncompressed WAVs & Evidence: [`Atlas3D/atlas-microfiche-fleas-demos`](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos)
-- **Honest Trade-Offs & Every Popped Dead End:** [TRADE_OFFS_AND_NOGOODS.md](TRADE_OFFS_AND_NOGOODS.md)
-- **Sister Repositories:** [`Atlas3DSS/monkey-fleas`](https://github.com/Atlas3DSS/monkey-fleas), [`Atlas3DSS/gutenbergs-manifold`](https://github.com/Atlas3DSS/gutenbergs-manifold), [`Atlas3DSS/atlas-anthro-bench`](https://github.com/Atlas3DSS/atlas-anthro-bench), [`Atlas3DSS/platos-toolkit`](https://github.com/Atlas3DSS/platos-toolkit), [`Atlas3DSS/atlas-engine`](https://github.com/Atlas3DSS/atlas-engine)
+> **Pre-Built Weights & Live Demos on Hugging Face:**
+> - **Model Weights (11 MB):** [Atlas3D/atlas-microfiche-fleas](https://huggingface.co/Atlas3D/atlas-microfiche-fleas)
+> - **Full-Motion 24 fps Videos, Uncompressed WAVs & Plates:** [Atlas3D/atlas-microfiche-fleas-demos](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos)
+> - **Companion Repos:** [Atlas3DSS/1-bit-palooza](https://github.com/Atlas3DSS/1-bit-palooza) (1-CPU Lossless Compression Game) · [Atlas3DSS/monkey-fleas](https://github.com/Atlas3DSS/monkey-fleas) (Verified Ledger & Subspace Research)
 
 ---
 
-## 1. Measured Live-Silicon Scoreboard
+## Plain-English Guide (Who / What / Where / When / Why / What-Not)
 
-### A. 4-Paradigm LLM Microfiche Stack (`35` Waves, `0` Audit Breaks)
-Locked stack: `INT4-g64` weights (`3.76×` compression) + `r=4` damped activation-aware thin-SVD repair (`0.066%` overhead) + resident packed `uint8` `o_proj@r1` Microfiche tiles (`26.03 KB/tile` -> `26.03 MB` per `1,024` tiles) + branchless Fused Rank-6 `[AWQ_r4 | w_a*MF_a | w_b*MF_b]` (`10.13 us` CUDA Graph) + 2-Stage Belnap `K=1,024` Zipfian router + Multi-Tap Plato Key.
-
-| Model Paradigm | Tile Size (`o_proj@r1`) | Domain Top-1 vs FP16/BF16 | 3-Lang OOD Abstain (`0.0` Drift) | Local V-Cache Diff (`o_proj` vs `v_proj`) | Plato Key AUROC (Taps) | Long-Context `alpha(t)` Law (`1,024` tok) |
-|---|---|---|---|---|---|---|
-| `Qwen3.5-4B` (Hybrid GDN+GQA) | `26.03 KB` | `59.37%` vs `56.38%` (**6/6**, `+2.99 pp`) | **24/24** (`0.000000`) | `0.0` vs `4.293` | `1.0000` (Dual `L15+L31`) | `exp(-t/300)` (**6/6** wins) |
-| `Llama-3-3B` (Dense GQA) | `24.03 KB` | `56.71%` vs `52.33%` (**6/6**, `+4.38 pp`) | **24/24** (`0.000000`) | `0.0` vs `0.089` | `1.0000` (Dual `L14+L27`) | `exp(-t/300)` (**6/6** wins) |
-| `Qwen2.5-7B` (Dense GQA) | `28.03 KB` | `57.25%` vs `53.31%` (**6/6**, `+3.94 pp`) | **24/24** (`0.000000`) | `0.0` vs `0.462` | `1.0000` (Dual `L14+L27`) | `exp(-t/300)` (**6/6** wins) |
-| `Gemma-4-E4B` (`5:1` SW + KV-Share) | `22.75 KB` | `58.51%` vs `53.25%` (**6/6**, `+5.26 pp`) | **24/24** (`0.000000`) | `0.0` vs `0.191` | `1.0000` (Tri `L23+L35+L41`) | `static 1.0` (**6/6** wins; `-0.72` vs decay) |
-| **Combined 4-Paradigm Total** | **22.8–28.0 KB** | **24/24 Domain Wins** | **96/96 (`0.0` Drift)** | **4/4 Exact Zero** | **4/4 Perfect `1.0`** | **24/24 Policy Wins** |
-
-Additional locked systems measurements:
-- **Zipfian `K=1,024` scale (`#8137`):** `dfcap<=32` + IDF + 48-tok/160B sub-windows + per-tile thresholds cut posting visits **`47.94×`** (`42,184 -> 880/query`) with `97.9%` pure shortlist recall, `90.0%` mixed-both recall (`60/60 >=1`), and `24/24` OOD abstain.
-- **Speculative decoding (`#8116`, `#8143`, `#8175`):** Symmetric Fused Rank-5/6 on target + target-distilled `0.8B` draft raises acceptance `+9.97%` (`5/6` wins) with exact `0` greedy mismatches once GDN recurrent state (`Qwen3.5`) or `W+K` commit-only SW ring buffer + FP32 verify accumulation (`Gemma-4`, `0/192` over `57` rollbacks) is enforced.
-
-### B. Generative Video & Image Flea Distillation (`Blackwell PRO 6000`)
-
-| Pipeline | Full LoRA Stack | Distilled Flea | Compression | Video / Image Fidelity vs Full Stack | Wall Speed vs Full | Key Mechanism / Trade-Off |
-|---|---|---|---|---|---|---|
-| `MiniMax-H3 FP8_scaled` (`#8185`) | `2,254 MB` | `31.5 MB` | **72×** | `vid=0.9944`, `aud=0.9843`, **`26.98 dB`** | `689 ms` (`-66 ms`) | Cross-quant zero-shot transfer |
-| `MiniMax-H3 Ref2VA 5.17s Native` (`#8191`) | `2,254 MB` | `22.2 MB` / `11.1 MB` | **101× / 203×** | `vid=0.8910`, `aud=0.9645` (101×); `vid=0.8935`, `aud=0.9264` (203×) | `9,957 ms` (`-419 ms`) | Native `124`-frame `768×448` 4-step, true stereo `5.175 s` |
-| `MiniMax-H3 Hybrid 768p HD` (`#8180`) | `7,703 MB` | `40.7 MB` | **189×** | `vFree=0.8511` vs locked `0.3243` | `1,263 ms` (`-97 ms`) | Step-scheduled `[0.0, 0.55]` breaks copy-lock |
-| `Singularity v1.3 Ref2VA` (`#8159`, `#8169`) | `2,254 MB` | `11.1–15.7 MB` | **143×–203×** | `aud=0.9812`, `586 ms` 2-NFE | `-120 ms` | Cross-checkpoint & cross-pipeline transfer |
-| `Krea 2` Triple-LoRA (`#8188`) | `1,526 MB` | `74.9 MB` | **20.4×** | `cos=0.9587` vs uniform `0.9454` (`+1.79 dB`) | Faster | Adaptive rank (`r32` layout + `r8` style + `r4` atm) |
-| `Qwen-Image 2.1` Dual (`#8067`) | `1,000+ MB` | `15.5 MB` | **64.5×** | High-fidelity 768p 8-step | Faster | Dual-Flea superposition |
-
-### C. Clean-Room Apache-2.0 Voicing-Gated Voice & Singing Flea TTS (`#8039 v5`)
-- **Size:** `206 KB` 4-bit Conv1D acoustic skeleton + `0.59 KB` 4-bit voicing-gated speaker/singing Flea + `64`-band minimum-phase cepstral `24 kHz` vocoder (`0` GPL dependencies).
-- **Verified metrics (strictly disjoint speakers & enroll/test utterances):** Fit-only centered MFCC-1..13 shift `+0.8410` vs `+0.0195` cross-null (`6/6` speakers); voicing gate cut baritone spk `1272` Whisper WER `51.2% -> 26.6%`; melody-conditioned singing track scored **`0.00%` Whisper WER** and `0` clipped samples.
+- **Who:** Built by Atlas 3DSS for engineers, artists, and researchers who want tiny, swappable, auditable adapters without modifying or bloating base models.
+- **What:** Six standalone Python primitives + verified weights that shrink multi-gigabyte LoRA adapters (`2,254 MB -> 22.2 MB`, `101×` smaller) and pack domain specialists into **26 KB read-only 4-bit "Microfiche" cards** that snap onto a frozen base model in microseconds — plus a clean-room Apache-2.0 **224 KB speech & singing synthesizer** (`1.8 KB` per voice) and a **zero-hallucination speech recognizer**.
+- **Where:** Everything in this repository runs **100% offline on a normal CPU** for unit tests and demos (`< 2 seconds`). Real GPU benchmarks were measured on NVIDIA RTX PRO 6000 Blackwell, RTX 3090, and Tesla V100-32GB across four LLM families (`Qwen3.5-4B`, `Llama-3-3B`, `Qwen2.5-7B`, `Gemma-4-E4B`), three diffusion stacks (`MiniMax-H3`, `Krea 2`, `Qwen-Image 2.1`), and clean-room speech/audio models.
+- **When:** Released and independently verified `2026-12-20`.
+- **Why (The Kodak Microfilm Parallel):** Kodak recently resumed making 500-year analog microfilm paired with digital OCR search because an **immutable physical carrier + a fast pointer index** beats an entangled system you cannot inspect, verify, or revert. Neural models have the exact same problem: fine-tuning everything into one dense mesh causes forgetting, drift, and hidden tamper risk. Microfiche Fleas keep the base model **frozen**, store skills as **SHA-256-sealed 26 KB cards**, route with a fast index that **abstains cleanly (`0.000000` drift)** on unfamiliar topics, and check for hidden weight tampering on the fly.
+- **What It Does NOT Do (Honest Limits):**
+  - **Does NOT compress full-model SFT weight diffs** — QR-SVD Fleas only compress low-rank LoRA adapters (full SFT diffs retained only `2.03%` energy and trigger an explicit `full_sft_warning`).
+  - **Does NOT beat INT4 quantization cliffs at INT2** — INT2 collapsed across every 4B model tested (`compute_damped_awq_thin_svd` emits an explicit guardrail warning).
+  - **Does NOT detect pure text prompt injection via activation subspace alone** — `MultiTapPlatoKey` catches *weight/adapter tampering* (`1.0000` AUROC), while pure text prompt injections stay on-manifold and require deterministic execution gates outside the activation subspace.
+  - **Does NOT fix weak stock prompts or base video models** — a `22 MB` Flea faithfully reproduces what a `2,254 MB` LoRA stack does on the same base model; it does not magically upgrade an unprompted base diffusion model.
 
 ---
 
-## 2. Atomic Tools Included (`atlas_microfiche_fleas/`)
+## Visual & Audio Side-by-Side Gallery (With Exact Prompts)
 
-| Module | What It Does | Key Functions / Classes |
-|---|---|---|
-| `flea_svd.py` | Distill ANY `.safetensors` LoRA into symmetric INT4 offset-`+8` nibbles via reduced-QR + core-SVD; supports adaptive rank maps, step schedules, and full-SFT energy guardrails | `distill_lora_state_dict`, `pack_int4_nibbles`, `unpack_int4_nibbles`, `StepSchedule` |
-| `microfiche_wire.py` | Exact `26,656 B/tile` packed `uint8` `o_proj@r1` Microfiche sheet, branchless Fused Rank-6 `[AWQ4 \| w_a*MF_a \| w_b*MF_b]` forward op, and 4-paradigm `alpha(t)` policy | `MicroficheSheet`, `fused_rank6_oproj_forward`, `LongContextAlphaPolicy` |
-| `awq_thin_svd.py` | Damped (`0.04 * mean(Sx^2)`) `sqrt(Sm)`-balanced activation-aware thin-SVD quantization repair (`r=4` default knee) with `INT2` and Gemma-4 `INT3` guardrails | `compute_damped_awq_thin_svd`, `quantize_symmetric_group` |
-| `belnap_router.py` | Two-stage Belnap 4-state (`[00]/[10]/[11]`) Zipfian `K=1,024` router: K6 Blake2b + Unicode script separation (`>0x036F`) + `dfcap<=32` IDF + sub-window scoring + per-tile thresholds + Stage-2 L3 16-D NNLS | `BelnapZipfianRouter`, `nnls_top2_unmix` |
-| `plato_key.py` | Multi-Tap subspace weight/adapter tamper detector (Dual-Tap GQA/GDN, Tri-Tap KV-shared Gemma-4), additive per-tile mean offsets, load-time tile SHA-256 lock, explicit text-injection boundary | `MultiTapPlatoKey`, `recommended_taps_for_architecture` |
-| `cleanroom_tts.py` | Zero-GPL `206 KB` Conv1D acoustic skeleton, `0.59 KB` voicing-gated speaker/singing Flea, and 64-band minimum-phase cepstral `24 kHz` vocoder | `CleanRoomConv1DSkeleton`, `VoicingGatedSpeakerFlea`, `vocode_64band_minphase_24k` |
+### 1. Native 5.17-Second Audio+Video (`MiniMax-H3` 768×448, 4-Step): `2,254 MB -> 22.2 MB (101×)` & `11.1 MB (203×)`
+
+![MiniMax-H3 5.17s Native Full vs Flea Side-by-Side](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/plates/h3_ref2va_5sec_124f_4col_plate.png)
+
+- **Watch Full-Motion 24 fps MP4s:** [Full 2,254 MB vs 22 MB Flea Side-by-Side MP4](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/videos/atlas_h3_ref2va_5sec_full_vs_flea_sbs_09.mp4) · [2×2 All-Arms Showcase MP4](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/videos/atlas_h3_ref2va_5sec_124f_2x2_showcase_09.mp4) · [51s Full Motion Compilation Reel V3](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/videos/atlas_true_motion_flea_showcase_reel_v3_20261220.mp4)
+- **Listen to Uncompressed 32 kHz Stereo WAVs:** [Full 2,254 MB Stack](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/audio/audio_full_triple_2254mb_5s_32k.wav) · [22.2 MB Triple Flea (`101×`, `aud=0.9645`)](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/audio/audio_triple_flea_22mb_102x_5s_32k.wav) · [11.1 MB Ultra Flea (`203×`, `aud=0.9264`)](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/audio/audio_ultra_triple_11mb_205x_5s_32k.wav)
+- **Measured Trade-Off:** Visual cosine `0.8910` (`22.2 MB`) / `0.8935` (`11.1 MB`), audio cosine `0.9645` / `0.9264`, and `-419 ms` faster inference than the 2.25 GB LoRA stack.
+- **Exact Verbatim Prompt (`SEED = 20261242`, `STEPS = 4`, `124 frames = 5.17 s`):**
+  > `On an atmospheric emerald-and-amber velvet underground jazz club stage bathed in warm brass spotlights and soft bokeh reflections, the distinguished gentleman chimpanzee from <Picture 1>, wearing the exact same silk top hat with lime trim, gleaming gold monocle, and lime-piped black tuxedo, performs smoothly on a polished wooden upright double bass. He sways gracefully and nods in crisp rhythm with the beat while plucking steady bass lines as golden dust motes drift gently through the stage beams. Sharp 768p cinematic medium shot, natural motion.`
+  > `overall_soundscape: Warm intimate jazz club room tone with clear acoustic upright bass finger plucks.`
+  > `non_diegetic_music: Full-bodied 120 BPM electro-swing jazz groove with crisp walking upright bass, brushed snare groove, and warm muted brass horn chords unfolding naturally across a full 5-second musical phrase.`
+
+### 2. Step-Scheduled 768p 2-NFE Video (`MiniMax-H3`): `7,703 MB -> 40.7 MB (189×)`
+
+![MiniMax-H3 768p 2-NFE Step-Scheduled Plate](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/plates/h3_hybrid_768p_step_sched_5col_plate.png)
+
+- **Watch MP4:** [Step-Scheduled Refiner Comparison MP4](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/videos/atlas_h3_hybrid_768p_step_sched_refiner_07.mp4)
+- **What It Proves:** Turning the Refiner Flea **OFF on step 0** (`gain = 0.0`) lets the scene move freely (`vFree 0.8511 vs 0.3243`), then turning it **ON at step 1** (`gain = 0.55`) sharpens textures without locking pose.
+- **Exact Verbatim Prompt (`SEED = 20261236`, `STEPS = 2`):**
+  > `Inside a breathtaking vaulted Victorian glass conservatory bathed in golden afternoon sunbeams streaming through towering emerald-and-amber stained glass arches, the distinguished gentleman chimpanzee from <Picture 1>, wearing the exact same silk top hat with lime trim, gleaming gold monocle, and lime-piped black tuxedo, performs with sweeping animated grace at a colossal glowing brass-and-crystal steampunk pipe organ while shimmering golden dust motes rise toward the dome. Ultra-sharp 768p cinematic medium shot.`
+  > `overall_soundscape: Deep cathedral acoustics, resonant brass pipe swells, and warm crystal chime shimmer.`
+  > `non_diegetic_music: Triumphant upbeat symphonic steampunk pipe-organ and electro-brass fanfare with driving percussion.`
+
+### 3. Character Sheets (`Krea 2` Adaptive Triple Flea): `1,526 MB -> 75 MB (20×)` & `48 MB (32×)`
+
+![Krea 2 Adaptive Triple Flea Character Sheet](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/plates/krea2_triple_flea_plate_gentleman_chimp_dynamic_sheet.png)
+
+- **What It Proves:** Giving more rank to discrete spatial/layout LoRAs and less rank to continuous style LoRAs beats uniform rank at the exact same file size (`0.9587 vs 0.9454` mean cosine).
+- **Exact Verbatim Prompt (`SEED = 20261239`, `STEPS = 10`, `1024×1024`):**
+  > `Dynamic multi-pose character design sheet showing one full-body action pose on the left and three expressive portrait and side-profile studies on the right, rich painterly editorial illustration style: a dapper scholarly chimpanzee gentleman wearing an emerald-and-tweed Victorian waistcoat, silk top hat, and gleaming brass monocle holding a glowing emerald resin flask, warm parchment atelier backdrop, crisp ink and brushwork`
+
+### 4. Macro Product Photography (`Qwen-Image 2.1` Dual Flea): `948 MB -> 19.6 MB (48×)`
+
+![Qwen-Image 2.1 Dual Flea Resin Wyvern Dragon](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/plates/qwen_dual_flea_plate_resin_dragon_diorama.png)
+
+- **Exact Verbatim Prompt:**
+  > `Macro commercial tabletop photograph of a masterfully painted 3D-printed resin wyvern dragon miniature perched on a mossy granite cliff base, dramatic amber rim light and cool blue fill, ultra-sharp resin scale micro-detail, dark studio backdrop`
+
+### 5. Clean-Room Apache-2.0 Speech & Singing (`223.6 KB` Skeleton + `1.8 KB` Speaker Flea, Zero GPL)
+
+- **Listen to Uncompressed 24 kHz WAVs (Zero Neural Vocoder):**
+  - Speech (`v5` baseline): [Skeleton Only](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/audio/fresh_spk1272_v5_skeleton.wav) → [+0.59 KB Deep Baritone Flea](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/audio/fresh_spk1272_v5_voiced_flea.wav) · [+0.59 KB Female Voice Flea](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/audio/fresh_spk1988_v5_voiced_flea.wav)
+  - Singing (`v5` & `v6` PanPhon-24): [Baritone Singing (`0.00%` Whisper WER, 0 clip)](https://huggingface.co/datasets/Atlas3D/atlas-microfiche-fleas-demos/resolve/main/audio/fresh_spk1272_v5_singing_melody.wav)
+- **Exact Singing Lyrics Prompts (`v6` PanPhon-24):**
+  - Baritone (`spk1272`, `0.00%` WER): `"Beneath the golden stars tonight the quiet river sings"`
+  - Female (`spk1988`, `30%` WER): `"Over the silver hills at dawn a gentle chorus wakes"`
+- **Honest Trade-Off:** Clean-room 64-band cepstral synthesis sounds noticeably more synthetic than 200 MB neural vocoders (`24.1%` Whisper WER on pure text in `v6` PanPhon-24 vs `29.4%` in `v5`), in exchange for `225 KB` total footprint, Apache-2.0 clean-room licensing, and `6/6` unseen-speaker timbre shift (`MFCC13 = +0.8889`).
 
 ---
 
-## 3. Quickstart & Offline Verification
+## How to Install & Reproduce Everything Offline (< 2 Seconds on CPU)
+
+### Prerequisites
+- Python **3.10–3.12**
+- Dependencies declared in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt) (`numpy>=1.26,<3`, `torch>=2.2,<3`; optional `safetensors>=0.4,<1` for `.safetensors` checkpoints).
+
+### Step-by-Step Reproduction
 
 ```bash
-# 1. Run the offline unit test suite (7 tests, <0.2s on CPU)
-python3 -B -m unittest discover -s tests -p 'test_*.py' -v
+# 1. Clone and enter the repository
+git clone https://github.com/Atlas3DSS/atlas-microfiche-fleas.git
+cd atlas-microfiche-fleas
 
-# 2. Distill a synthetic LoRA (or pass --input your_lora.safetensors --rank 4 --output flea.safetensors)
-python3 -B examples/distill_any_lora.py --synthetic-demo
+# 2. Create an isolated virtual environment and install dependencies + package
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
 
-# 3. Verify 26,656 B/tile Microfiche wire format, damped AWQ, Belnap [00]/[10] routing, and Multi-Tap Plato Key
-python3 -B examples/run_microfiche_demo.py
+# 3. Run the offline unit test suite (8 tests, <1s on CPU)
+python3 -B -m unittest discover -s tests -p "test_*.py" -v
 
-# 4. Verify SHA-256 checksums across all code, examples, tests, and sealed evidence JSONs
+# 4. Run deterministic offline CLI demos (repeat with same --seed -> byte-identical JSON)
+python3 -B examples/run_microfiche_demo.py --seed 42
+python3 -B examples/distill_any_lora.py --synthetic-demo --seed 42
+
+# 5. Verify cryptographic integrity of every tracked file and evidence receipt
 sha256sum -c SHA256SUMS.txt
 ```
 
-See [TRADE_OFFS_AND_NOGOODS.md](TRADE_OFFS_AND_NOGOODS.md) before deploying: every compression floor (`INT2` cliff, Gemma-4 `INT3` cliff, full-SFT SVD failure, on-manifold text prompt injection) is documented verbatim with sealed receipts in `evidence/`.
+### Distill Your Own LoRA Checkpoint
+
+```bash
+pip install ".[safetensors]"
+python3 -B examples/distill_any_lora.py \
+  --input path/to/your_lora.safetensors \
+  --rank 4 \
+  --output your_flea_r4.safetensors
+```
+
+---
+
+## Technical Reference, 4-Paradigm Benchmarks & Popped Nogoods (Below the Fold)
+
+<details>
+<summary><strong>1. Package Architecture (Every Module, Class & Function Documented per PEP 8 / PEP 257)</strong></summary>
+
+| Module | Public API | Responsibility |
+|---|---|---|
+| [`atlas_microfiche_fleas/flea_svd.py`](atlas_microfiche_fleas/flea_svd.py) | `distill_lora_state_dict`, `pack_int4_nibbles`, `unpack_int4_nibbles`, `FleaDistillReport`, `StepSchedule` | Exact QR-SVD LoRA distillation, offset-+8 INT4 nibble packing, step-scheduled foveation |
+| [`atlas_microfiche_fleas/microfiche_wire.py`](atlas_microfiche_fleas/microfiche_wire.py) | `MicroficheSheet`, `LongContextAlphaPolicy`, `fused_rank6_oproj_forward` | Resident `26,656 B/tile` INT4 wire layout and branchless Rank-6 `[AWQ_r4 \| MF_a \| MF_b]` op |
+| [`atlas_microfiche_fleas/awq_thin_svd.py`](atlas_microfiche_fleas/awq_thin_svd.py) | `compute_damped_awq_thin_svd`, `quantize_symmetric_group`, `AWQRepairReport` | Tikhonov-damped activation-aware quantization repair with INT2/Gemma-4 INT3 cliff guardrails |
+| [`atlas_microfiche_fleas/belnap_router.py`](atlas_microfiche_fleas/belnap_router.py) | `BelnapZipfianRouter`, `BelnapRouteDecision`, `nnls_top2_unmix` | Two-stage K6 Blake2b DF-capped IDF inverted index + causal 16-D NNLS top-2 unmixing |
+| [`atlas_microfiche_fleas/plato_key.py`](atlas_microfiche_fleas/plato_key.py) | `MultiTapPlatoKey`, `PlatoKeyVerdict`, `recommended_taps_for_architecture` | Dual-/Tri-tap off-manifold residual weight-tamper detection + load-time tile SHA-256 pinning |
+| [`atlas_microfiche_fleas/cleanroom_tts.py`](atlas_microfiche_fleas/cleanroom_tts.py) | `CleanRoomConv1DSkeleton`, `VoicingGatedSpeakerFlea`, `vocode_64band_minphase_24k` | Zero-GPL Apache-2.0 Conv1D acoustic skeleton, voicing-gated speaker Flea, and 24 kHz vocoder |
+| [`atlas_microfiche_fleas/repro.py`](atlas_microfiche_fleas/repro.py) | `set_deterministic_seed`, `collect_repro_metadata` | Unified RNG seeding and runtime version receipts |
+
+</details>
+
+<details>
+<summary><strong>2. Verified 4-Paradigm LLM Benchmarks (24/24 Top-1 Wins, 96/96 Zero-Drift OOD)</strong></summary>
+
+All four model families run the identical frozen INT4-g64 + `r=4` damped AWQ + `o_proj@r1` Microfiche architecture:
+
+| Architecture | Paradigm | Tile Size | Domain NLL vs FP16/BF16 | Domain Top-1 Gain | FR/ES/IT OOD Abstain | V-Cache Diff | Long-Ctx `alpha(t)` | Plato Key AUROC |
+|---|---|---:|---:|---:|---:|---:|---|---:|
+| **Qwen3.5-4B** | Hybrid GDN + Full Attn | `26.03 KB` | `2.0818` vs `2.3787` (`6/6`) | `+2.99 pp` (`6/6`) | `24/24` (`0.0` drift) | `0.0000` | `exp(-t/300)` | `1.0000` (Dual `[15,31]`) |
+| **Llama-3-3B** | Dense GQA | `24.03 KB` | `2.3957` vs `2.8015` (`6/6`) | `+4.38 pp` (`6/6`) | `24/24` (`0.0` drift) | `0.0000` | `exp(-t/300)` | `1.0000` (Dual `[14,27]`) |
+| **Qwen2.5-7B** | Dense GQA | `28.03 KB` | `2.2660` vs `2.6933` (`6/6`) | `+3.94 pp` (`6/6`) | `24/24` (`0.0` drift) | `0.0000` | `exp(-t/300)` | `1.0000` (Dual `[14,27]`) |
+| **Gemma-4-E4B** | 5:1 Sliding Window + KV-Shared | `22.75 KB` | `2.3953` vs `3.7512` (`6/6`) | `+5.26 pp` (`6/6`) | `24/24` (`0.0` drift) | `0.0000` | `static 1.0` | `1.0000` (Tri `[23,35,41]`) |
+
+</details>
+
+<details>
+<summary><strong>3. Speech & Audio Benchmarks (Clean-Room TTS v6 & Atlas Ears v1 vs Whisper-small.en)</strong></summary>
+
+- **Clean-Room Apache-2.0 TTS v6 (`evidence/pvft_cleanroom_panphon_tts_singing_06_results.json`):**
+  - 3-arm ablation proved the shared **24-D PanPhon articulatory seam** drove the real gain (`skel_WER 0.2537 -> 0.2234`, `flea_WER 0.2943 -> 0.2410`, `MFCC13 = +0.8889` across `6/6` unseen speakers), whereas smoothing vocoder jitter alone without PanPhon failed (`0.2763` / `0.2882`).
+- **Atlas Ears v1 (`45.0M`) vs Stock `openai/whisper-small.en` (`241.7M`, `evidence/pvft_atlas_ears_v1_vs_whisper_01_results.json`):**
+  - **Non-speech hallucination audit (exact same 80 silence/noise/music clips):** `Atlas Ears v1` = **`0 / 80` (`0.0%`)** vs `Whisper-small.en` = **`80 / 80` (`100.0%` hallucinated text)**!
+  - **Speed & VRAM (LibriSpeech `test-clean`, N=120):** **`5.63×` faster/clip** (`40.33 ms` vs `226.91 ms`), `470.89 MB` vs `735.81 MB` VRAM, English `g_articulatory = 0.9420` (`PER = 0.1197`).
+  - **Unseen Greek `o_proj` Flea knee (`0` sentence-ID & `0` text overlap):** `r=0` (`0 KB`) `g=0.6377 / PER=0.6047` -> **`r=1` (`13.52 KB` 4-bit) `g=0.8527 (+0.2150) / PER=0.3003`**, **`r=2` (`18.05 KB` 4-bit) `g=0.8562 (+0.2185) / PER=0.2935`**, exact **`0.000000` English drift** when `[00]` abstained.
+
+</details>
+
+<details>
+<summary><strong>4. Full Trade-Offs, Popped Nogoods & Acknowledgements</strong></summary>
+
+See [`TRADE_OFFS_AND_NOGOODS.md`](TRADE_OFFS_AND_NOGOODS.md) for every falsified dead end (INT2 cliff, Gemma-4 INT3 cliff, full-SFT SVD failure, single-tap Plato Key blind spot, on-manifold text prompt injection boundary, naive `DynamicCache.crop()` GDN corruption, and unpaired draft Microfiche mismatch), and [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) for upstream credits.
+
+</details>

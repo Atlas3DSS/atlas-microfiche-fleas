@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-microfiche-fleas"
+version = "0.2.0"
+description = "Atomic tools for 4-bit LoRA Fleas, Microfiche adapters, damped AWQ repair, Belnap routing, Plato Key tamper detection, and clean-room TTS."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.0,<3.0.0",
+    "torch>=2.2.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+safetensors = [
+    "safetensors>=0.4.0,<1.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["atlas_microfiche_fleas*"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
