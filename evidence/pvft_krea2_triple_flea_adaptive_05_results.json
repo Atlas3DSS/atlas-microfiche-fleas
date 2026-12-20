@@ -101,10 +101,10 @@
     }
   },
   "plates": [
-    "/home/orwel/dev_genius/experiments/kernals/results/krea2_triple_flea_adaptive_05_20261220/krea2_triple_flea_plate_gentleman_chimp_dynamic_sheet.png",
-    "/home/orwel/dev_genius/experiments/kernals/results/krea2_triple_flea_adaptive_05_20261220/krea2_triple_flea_plate_clockwork_paladin_dynamic_sheet.png"
+    "artifacts/krea2_triple_flea_adaptive_05_20261220/krea2_triple_flea_plate_gentleman_chimp_dynamic_sheet.png",
+    "artifacts/krea2_triple_flea_adaptive_05_20261220/krea2_triple_flea_plate_clockwork_paladin_dynamic_sheet.png"
   ],
-  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/krea2_triple_flea_adaptive_05_20261220/atlas_krea2_triple_flea_adaptive_05.mp4",
+  "mp4_path": "artifacts/krea2_triple_flea_adaptive_05_20261220/atlas_krea2_triple_flea_adaptive_05.mp4",
   "elapsed_s": 252.76,
   "verdicts": {
     "KD1_adaptive_triple_75mb_19x_clears_0p90_vs_1308mb_dual_teacher": "PASS",

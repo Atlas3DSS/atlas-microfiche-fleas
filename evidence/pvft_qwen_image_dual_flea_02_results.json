@@ -93,10 +93,10 @@
     }
   },
   "plates": [
-    "/home/orwel/dev_genius/experiments/kernals/results/qwen_image_dual_flea_02_20261220/qwen_dual_flea_plate_resin_dragon_diorama.png",
-    "/home/orwel/dev_genius/experiments/kernals/results/qwen_image_dual_flea_02_20261220/qwen_dual_flea_plate_ancient_harbor_mosaic.png"
+    "artifacts/qwen_image_dual_flea_02_20261220/qwen_dual_flea_plate_resin_dragon_diorama.png",
+    "artifacts/qwen_image_dual_flea_02_20261220/qwen_dual_flea_plate_ancient_harbor_mosaic.png"
   ],
-  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/qwen_image_dual_flea_02_20261220/atlas_qwen_image_dual_flea_demo_02.mp4",
+  "mp4_path": "artifacts/qwen_image_dual_flea_02_20261220/atlas_qwen_image_dual_flea_demo_02.mp4",
   "elapsed_s": 124.22,
   "verdicts": {
     "DF1_dual_flea_14mb_matches_948mb_stack_cos_ge_0p96_psnr_22": "PASS",

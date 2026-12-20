@@ -96,10 +96,10 @@
     }
   },
   "plates": [
-    "/home/orwel/dev_genius/experiments/kernals/results/moss_image_sft_cleave_flea_01_20261220/moss_cleave_plate_clockwork_orrery.png",
-    "/home/orwel/dev_genius/experiments/kernals/results/moss_image_sft_cleave_flea_01_20261220/moss_cleave_plate_alpine_observatory.png"
+    "artifacts/moss_image_sft_cleave_flea_01_20261220/moss_cleave_plate_clockwork_orrery.png",
+    "artifacts/moss_image_sft_cleave_flea_01_20261220/moss_cleave_plate_alpine_observatory.png"
   ],
-  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/moss_image_sft_cleave_flea_01_20261220/atlas_moss_image_sft_cleave_demo_01.mp4",
+  "mp4_path": "artifacts/moss_image_sft_cleave_flea_01_20261220/atlas_moss_image_sft_cleave_demo_01.mp4",
   "elapsed_s": 65.84,
   "verdicts": {
     "MC1_cleaved_r32_4bit_beats_base_sharply_both_prompts": "FLOP",

@@ -68,9 +68,9 @@
       "audio_rms": 0.31719
     }
   },
-  "plate_5col_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/h3_singularity_pdmd_2nfe_5col_plate.png",
-  "quad_midframe_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/h3_singularity_pdmd_2nfe_quad_midframe.png",
-  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/atlas_h3_singularity_pdmd_2nfe_triple_flea_05.mp4",
+  "plate_5col_png": "artifacts/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/h3_singularity_pdmd_2nfe_5col_plate.png",
+  "quad_midframe_png": "artifacts/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/h3_singularity_pdmd_2nfe_quad_midframe.png",
+  "mp4_path": "artifacts/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/atlas_h3_singularity_pdmd_2nfe_triple_flea_05.mp4",
   "mp4_bytes": 14092430,
   "mp4_sha256": "6c802bd70adb45c227d3a3325662ba1ce383d84bec94043cab89ea95a2f46e59",
   "verdicts": {

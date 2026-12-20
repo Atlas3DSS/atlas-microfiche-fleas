@@ -24,14 +24,14 @@
   "pack_roundtrip_err": 0.0,
   "exported_atlas_fleas": {
     "r4": {
-      "path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_b3atmatch_v5a_flea_r4_int4pack.safetensors",
+      "path": "artifacts/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_b3atmatch_v5a_flea_r4_int4pack.safetensors",
       "bytes": 4013096,
       "sha256": "3ef074ddfdb00e013b6e5a4f0df6491a778689be54024fe3b68900728ffe7cbe",
       "energy_retained": 0.93173,
       "compression_x": 62.9
     },
     "r2": {
-      "path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_b3atmatch_v5a_flea_r2_int4pack.safetensors",
+      "path": "artifacts/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_b3atmatch_v5a_flea_r2_int4pack.safetensors",
       "bytes": 2040832,
       "sha256": "29cd2d2c910f867219c094e3e4bb42edb952e5e9624faaad63753af45238d5b1",
       "energy_retained": 0.90449,
@@ -93,11 +93,11 @@
       "audio_rms": 0.22927
     }
   },
-  "plate_4col_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/h3_ref2va_5sec_124f_4col_plate.png",
-  "mp4_2x2_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_ref2va_5sec_124f_2x2_showcase_09.mp4",
+  "plate_4col_png": "artifacts/h3_ref2va_5sec_124f_4step_showcase_09_20261220/h3_ref2va_5sec_124f_4col_plate.png",
+  "mp4_2x2_path": "artifacts/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_ref2va_5sec_124f_2x2_showcase_09.mp4",
   "mp4_2x2_bytes": 4237844,
   "mp4_2x2_sha256": "e324a61db2dd3e780b0827be4b21f9f2f6109d278c465ce44512a6893a38e8bd",
-  "mp4_sbs_ab_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_ref2va_5sec_full_vs_flea_sbs_09.mp4",
+  "mp4_sbs_ab_path": "artifacts/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_ref2va_5sec_full_vs_flea_sbs_09.mp4",
   "mp4_sbs_ab_bytes": 10142651,
   "mp4_sbs_ab_sha256": "3b1f230906f0e8130fe8d8fa3bc5115b7e7c6e0b5843e5aeded341a6b6eb77ba",
   "verdicts": {

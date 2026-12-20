@@ -69,9 +69,9 @@
       "audio_rms": 0.33516
     }
   },
-  "plate_5col_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_fp8_scaled_cross_quant_flea_08_20261220/h3_fp8_scaled_5col_plate.png",
-  "quad_midframe_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_fp8_scaled_cross_quant_flea_08_20261220/h3_fp8_scaled_quad_midframe.png",
-  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_fp8_scaled_cross_quant_flea_08_20261220/atlas_h3_fp8_scaled_cross_quant_flea_08.mp4",
+  "plate_5col_png": "artifacts/h3_fp8_scaled_cross_quant_flea_08_20261220/h3_fp8_scaled_5col_plate.png",
+  "quad_midframe_png": "artifacts/h3_fp8_scaled_cross_quant_flea_08_20261220/h3_fp8_scaled_quad_midframe.png",
+  "mp4_path": "artifacts/h3_fp8_scaled_cross_quant_flea_08_20261220/atlas_h3_fp8_scaled_cross_quant_flea_08.mp4",
   "mp4_bytes": 2956203,
   "mp4_sha256": "9e893376fdf6bb9a20d99774bcd87d73d3b104bb738e6cb6bdefaf5939ea78f7",
   "verdicts": {
