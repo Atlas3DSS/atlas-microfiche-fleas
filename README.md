@@ -1,6 +1,8 @@
 # Atlas Microfiche & Fleas
 
-**Tiny, Read-Only 4-Bit Adapter Cards ("Microfiche") for Frozen AI Models — Video, Image, Language, Speech, and Singing.**
+`SPDX-License-Identifier: LicenseRef-MITNC-1.0` ([`LICENSE`](LICENSE))
+
+**Tiny, Read-Only 4-Bit Adapter Cards ("Microfiche") for Frozen AI Models: Video, Image, Language, Speech, and Singing.**
 
 > **Pre-Built Weights & Live Demos on Hugging Face:**
 > - **Model Weights (11 MB):** [Atlas3D/atlas-microfiche-fleas](https://huggingface.co/Atlas3D/atlas-microfiche-fleas)
@@ -12,16 +14,25 @@
 ## Plain-English Guide (Who / What / Where / When / Why / What-Not)
 
 - **Who:** Built by Atlas 3DSS for engineers, artists, and researchers who want tiny, swappable, auditable adapters without modifying or bloating base models.
-- **What:** Six standalone Python primitives + verified weights that shrink multi-gigabyte LoRA adapters (`2,254 MB -> 22.2 MB`, `101×` smaller) and pack domain specialists into **26 KB read-only 4-bit "Microfiche" cards** that snap onto a frozen base model in microseconds — plus a clean-room Apache-2.0 **224 KB speech & singing synthesizer** (`1.8 KB` per voice) and a **zero-hallucination speech recognizer**.
+- **What:** Six standalone Python primitives + verified weights that shrink multi-gigabyte LoRA adapters (`2,254 MB -> 22.2 MB`, `101×` smaller) and pack domain specialists into **26 KB read-only 4-bit "Microfiche" cards** that snap onto a frozen base model in microseconds, plus a clean-room zero-GPL **224 KB speech & singing synthesizer** (`1.8 KB` per voice) and a **zero-hallucination speech recognizer**.
 - **Where:** Everything in this repository runs **100% offline on a normal CPU** for unit tests and demos (`< 2 seconds`). Real GPU benchmarks were measured on NVIDIA RTX PRO 6000 Blackwell, RTX 3090, and Tesla V100-32GB across four LLM families (`Qwen3.5-4B`, `Llama-3-3B`, `Qwen2.5-7B`, `Gemma-4-E4B`), three diffusion stacks (`MiniMax-H3`, `Krea 2`, `Qwen-Image 2.1`), and clean-room speech/audio models.
 - **When:** Released and independently verified `2026-12-20`.
 - **Why (The Kodak Microfilm Parallel):** Kodak recently resumed making 500-year analog microfilm paired with digital OCR search because an **immutable physical carrier + a fast pointer index** beats an entangled system you cannot inspect, verify, or revert. Neural models have the exact same problem: fine-tuning everything into one dense mesh causes forgetting, drift, and hidden tamper risk. Microfiche Fleas keep the base model **frozen**, store skills as **SHA-256-sealed 26 KB cards**, route with a fast index that **abstains cleanly (`0.000000` drift)** on unfamiliar topics, and check for hidden weight tampering on the fly.
 - **What It Does NOT Do (Honest Limits):**
-  - **Does NOT compress full-model SFT weight diffs** — QR-SVD Fleas only compress low-rank LoRA adapters (full SFT diffs retained only `2.03%` energy and trigger an explicit `full_sft_warning`).
-  - **Does NOT beat INT4 quantization cliffs at INT2** — INT2 collapsed across every 4B model tested (`compute_damped_awq_thin_svd` emits an explicit guardrail warning).
-  - **Does NOT detect pure text prompt injection via activation subspace alone** — `MultiTapPlatoKey` catches *weight/adapter tampering* (`1.0000` AUROC), while pure text prompt injections stay on-manifold and require deterministic execution gates outside the activation subspace.
-  - **Does NOT fix weak stock prompts or base video models** - a `22 MB` Flea faithfully reproduces what a `2,254 MB` LoRA stack does on the same base model; it does not magically upgrade an unprompted base diffusion model.
+  - **Does NOT compress full-model SFT weight diffs:** QR-SVD Fleas only compress low-rank LoRA adapters (full SFT diffs retained only `2.03%` energy and trigger an explicit `full_sft_warning`).
+  - **Does NOT beat INT4 quantization cliffs at INT2:** INT2 collapsed across every 4B model tested (`compute_damped_awq_thin_svd` emits an explicit guardrail warning).
+  - **Does NOT detect pure text prompt injection via activation subspace alone:** `MultiTapPlatoKey` catches *weight/adapter tampering* (`1.0000` AUROC), while pure text prompt injections stay on-manifold and require deterministic execution gates outside the activation subspace.
+  - **Does NOT fix weak stock prompts or base video models:** A `22 MB` Flea faithfully reproduces what a `2,254 MB` LoRA stack does on the same base model; it does not magically upgrade an unprompted base diffusion model.
   - **General Scale-Invariant Information Axiom (Enclosures, Symmetry of Erasure, and Lossily Congruent Tacit Knowledge Loss):** Consent and the right to refuse inclusion are strictly respected, and exclusion is physically symmetrical across every scale. A parent lying about work to their family, a keeper withholding truth from a tribe, an engineer or corporate silo withholding tacit know-how from a firm (the classic Hewlett-Packard / *Harvard Business Review* tacit-knowledge failure: Polanyi 1966, Nonaka 1991, Hansen/Nohria/Tierney 1999, Leonard & Swap *Deep Smarts* 2004, DeLong 2004), a legislator withholding truth for a lobbyist, indefinite rent-seeking IP/copyright extensions that defeat finite-term public-domain return (Statute of Anne 1710; US Copyright Act of 1790), and a walled garden severing itself from the global sparse prior all share the exact same lossily congruent geometric shape. By the Data Processing Inequality ($I(S; Z) \le I(S; Y)$), rank-deficient nullspace collapse ($S \subseteq \ker(\Pi)$), Shannon's rate-distortion bound ($D(0) = \mathrm{Var}(S)$ at $R = 0$ bits), and Fano's inequality, any subspace omitted from durable open graphs sets mutual information with downstream models to zero. Our own silicon data proves this directly: unseen Greek audio collapses to `PER = 0.6047` without an anchor and recovers to `PER = 0.3003` (`+0.2150` geodesic gain, `0.0` English drift) only when anchored via a `13.52 KB` rank-1 `o_proj` Microfiche card, while extinct isolates (`Etruscan`, `p = 0.554`) and unanchored scripts (`Linear A`, `NOT_KNOWABLE_FROM_DISTRIBUTIONAL_MANIFOLD_ALONE`) remain mathematically unrecoverable. Once local carriers end, any subspace cut off from the global sparse prior dissolves permanently into prior noise in deep time.
+
+### Opt-In Integration Hooks
+
+All primitives, unit tests, demos, evidence JSONs, and checksums run standalone offline with zero vendor lock-in:
+
+- **Standalone local verification:** Run `python3 -B -m unittest discover -s tests -p "test_*.py" -v` (`8` tests) and `sha256sum -c SHA256SUMS.txt` (`43/43` verified files; `44` tracked total including `SHA256SUMS.txt`).
+- **Optional native local inference (`atlas-ingine`):** Users mounting resident `INT4` Microfiche sheets, `BelnapZipfianRouter`, or `MultiTapPlatoKey` inside native C++/CUDA serving can inspect [`Atlas3DSS/atlas-ingine`](https://github.com/Atlas3DSS/atlas-ingine); standalone and optional.
+- **Optional verification and omni-modal tools (`omni`):** Users pairing activation-subspace tamper checks with deterministic out-of-band execution gates or omni-modal custody primitives can inspect [`Atlas3DSS/atlas-verified-ledger`](https://github.com/Atlas3DSS/atlas-verified-ledger), [`Atlas3DSS/atlas-decision-966`](https://github.com/Atlas3DSS/atlas-decision-966), and [`Atlas3DSS/atlas-omni-wallet`](https://github.com/Atlas3DSS/atlas-omni-wallet); modular and opt-in with zero forced workflow.
+- **Sister Repositories:** [`Atlas3DSS/monkey-fleas`](https://github.com/Atlas3DSS/monkey-fleas), [`Atlas3DSS/1-bit-palooza`](https://github.com/Atlas3DSS/1-bit-palooza), [`Atlas3DSS/gutenbergs-manifold`](https://github.com/Atlas3DSS/gutenbergs-manifold), and [`Atlas3DSS/unlv-masters-thesis`](https://github.com/Atlas3DSS/unlv-masters-thesis).
 
 ---
 
@@ -80,14 +91,14 @@
 ## Target System, Dependencies & Data Provenance (Engineering Spec)
 
 ### Target System & Runtime Requirements
-- **Offline CPU Library & Unit Tests (`atlas_microfiche_fleas`):** Linux, macOS, or Windows (`x86_64` / `arm64`), Python **3.10–3.12**, `< 1 GB` RAM, zero GPU required. Dependencies are pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt) (`numpy>=1.26,<3`, `torch>=2.2,<3`; optional `safetensors>=0.4,<1`).
-- **Full GPU Benchmarks (`evidence/*.json`):** Measured on Ubuntu 24.04 Linux (`CUDA 12.6–13.0`, PyTorch `2.6+`) across NVIDIA RTX PRO 6000 Blackwell (`96 GB` VRAM), RTX 3090 (`24 GB` VRAM), and Tesla V100-PCIE (`32 GB` VRAM). End-to-end 4B LLM + INT4 Microfiche serving fits in `< 4 GB` VRAM (`2.06 GB` combined 4B target + 0.8B draft).
+- **Offline CPU Library & Unit Tests (`atlas_microfiche_fleas`):** Linux, macOS, or Windows (`x86_64` / `arm64`), Python **3.10 to 3.12**, `< 1 GB` RAM, zero GPU required. Dependencies are pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt) (`numpy>=1.26,<3`, `torch>=2.2,<3`; optional `safetensors>=0.4,<1`).
+- **Full GPU Benchmarks (`evidence/*.json`):** Measured on Ubuntu 24.04 Linux (`CUDA 12.6 to 13.0`, PyTorch `2.6+`) across NVIDIA RTX PRO 6000 Blackwell (`96 GB` VRAM), RTX 3090 (`24 GB` VRAM), and Tesla V100-PCIE (`32 GB` VRAM). End-to-end 4B LLM + INT4 Microfiche serving fits in `< 4 GB` VRAM (`2.06 GB` combined 4B target + 0.8B draft).
 
 ### Data Provenance, Licensing & Known Limitations
 Every evidence file in [`evidence/`](evidence/) uses strictly disjoint calibration/fit and held-out evaluation splits (zero speaker, utterance, or document overlap):
 - **LLM Microfiche & AWQ Calibration (`Qwen3.5-4B`, `Llama-3-3B`, `Qwen2.5-7B`, `Gemma-4-E4B`):** Curated synthetic and public-domain/open-license multi-domain corpora spanning 6 in-domain tracks (`python`, `json_hex`, `chemistry`, `greek_ipa`, `arabic_ipa`, `german_ipa`) plus disjoint held-out OOD tracks (`French`, `Spanish`, `Italian`, plus `Portuguese`/`LaTeX`/`Korean`/`Hindi` zero-shot stress probes for Plato Key).
   - *Limitations:* 6 core domains plus synthetic Zipfian 1,024-tile distractors validate scaling geometry and routing selectivity, not open-world 100-language chat benchmarks (e.g., MMLU/GPQA). Unseen non-Latin script families require `>= 2` clean anchor sentences per family in the Plato Key `k=56` basis to avoid false positives.
-- **Diffusion Video & Image Fleas (`MiniMax-H3`, `Krea 2`, `Qwen-Image 2.1`):** Distilled directly from existing LoRA `.safetensors` adapters (`H3_B3ATMATCH_V5A`, `DynamicCharacterSheet`, `krea2_style_reference`, `air`, `Qwen-Image` LoRAs) — zero web scraping or external dataset retraining.
+- **Diffusion Video & Image Fleas (`MiniMax-H3`, `Krea 2`, `Qwen-Image 2.1`):** Distilled directly from existing LoRA `.safetensors` adapters (`H3_B3ATMATCH_V5A`, `DynamicCharacterSheet`, `krea2_style_reference`, `air`, `Qwen-Image` LoRAs), with zero web scraping or external dataset retraining.
   - *Limitations:* Distillation fidelity is bounded by the source LoRA's singular spectrum and the base diffusion model's prompt adherence; high-rank full-SFT weight diffs cannot be compressed via Flea SVD (`full_sft_warning = True`).
 - **Clean-Room Speech, Singing & ASR (`cleanroom_tts.py`, `Atlas Ears v1`):** Trained exclusively on CC-BY-4.0 / public-domain corpora (`LibriTTS-R`, `LibriSpeech`, `FLEURS`, `Multilingual LibriSpeech`) plus open linguistic feature tables (`PanPhon` 24-D articulatory vectors, `CMUDict`, `PHOIBLE`, `Lexique 3.83`) with strict GPL-3 quarantine (`0` GPL code/data) and zero speaker overlap between fit and test splits.
   - *Limitations:* The 64-band minimum-phase cepstral vocoder is intentionally lightweight (`225 KB` total footprint) and sounds more synthetic than 200 MB neural vocoders (`24.1%` Whisper WER on pure text vs `<5%` for large cloud TTS); clinical/production speech deployment still requires human MOS evaluation and dialect-specific G2P lexicons (e.g., `en-AU`).
@@ -97,7 +108,7 @@ Every evidence file in [`evidence/`](evidence/) uses strictly disjoint calibrati
 ## How to Install & Reproduce Everything Offline (< 2 Seconds on CPU)
 
 ### Prerequisites
-- Python **3.10–3.12**
+- Python **3.10 to 3.12**
 - Dependencies declared in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt) (`numpy>=1.26,<3`, `torch>=2.2,<3`; optional `safetensors>=0.4,<1` for `.safetensors` checkpoints).
 
 ### Step-by-Step Reproduction
