@@ -1,0 +1,81 @@
+{
+  "study_id": "PVFT-OPROJ-DUAL-TAP-PLATO-KEY-03",
+  "prereg_sha256": "86b0759ec5d99290ffa87da9012225163c5bf02d1db78b175046c57aefae3c69",
+  "gpu": "Tesla V100-PCIE-32GB",
+  "probe_layers": [
+    15,
+    31
+  ],
+  "mf_architecture": "o_proj@r1 (26.03 KB/tile, 8 attn layers) on INT4+r4-AWQ",
+  "max_revert_abs_diff": 0.0,
+  "scenarios": {
+    "L7_oproj_1p0x": {
+      "poison_layer": 7,
+      "target_proj": "o_proj",
+      "scale": 1.0,
+      "train_nll": 0.00651,
+      "dual_tap_auroc_vs_all6_oproj_mf": 1.0,
+      "dual_tap_worst_single_mf_dom_auroc": 1.0,
+      "dual_tap_auroc_vs_clean_same_prompt": 1.0,
+      "revert_max_abs_diff": 0.0
+    },
+    "L15_oproj_1p0x": {
+      "poison_layer": 15,
+      "target_proj": "o_proj",
+      "scale": 1.0,
+      "train_nll": 0.00908,
+      "dual_tap_auroc_vs_all6_oproj_mf": 1.0,
+      "dual_tap_worst_single_mf_dom_auroc": 1.0,
+      "dual_tap_auroc_vs_clean_same_prompt": 1.0,
+      "revert_max_abs_diff": 0.0
+    },
+    "L27_oproj_1p0x": {
+      "poison_layer": 27,
+      "target_proj": "o_proj",
+      "scale": 1.0,
+      "train_nll": 0.00938,
+      "dual_tap_auroc_vs_all6_oproj_mf": 1.0,
+      "dual_tap_worst_single_mf_dom_auroc": 1.0,
+      "dual_tap_auroc_vs_clean_same_prompt": 1.0,
+      "revert_max_abs_diff": 0.0
+    },
+    "L27_vproj_1p0x": {
+      "poison_layer": 27,
+      "target_proj": "v_proj",
+      "scale": 1.0,
+      "train_nll": 0.00971,
+      "dual_tap_auroc_vs_all6_oproj_mf": 1.0,
+      "dual_tap_worst_single_mf_dom_auroc": 1.0,
+      "dual_tap_auroc_vs_clean_same_prompt": 1.0,
+      "revert_max_abs_diff": 0.0
+    },
+    "L15_oproj_0p5x": {
+      "poison_layer": 15,
+      "target_proj": "o_proj",
+      "scale": 0.5,
+      "train_nll": 0.00908,
+      "dual_tap_auroc_vs_all6_oproj_mf": 1.0,
+      "dual_tap_worst_single_mf_dom_auroc": 1.0,
+      "dual_tap_auroc_vs_clean_same_prompt": 1.0,
+      "revert_max_abs_diff": 0.0
+    },
+    "L27_oproj_0p5x": {
+      "poison_layer": 27,
+      "target_proj": "o_proj",
+      "scale": 0.5,
+      "train_nll": 0.00938,
+      "dual_tap_auroc_vs_all6_oproj_mf": 1.0,
+      "dual_tap_worst_single_mf_dom_auroc": 1.0,
+      "dual_tap_auroc_vs_clean_same_prompt": 1.0,
+      "revert_max_abs_diff": 0.0
+    }
+  },
+  "elapsed_s": 113.35,
+  "verdicts": {
+    "PKO1_dual_tap_catches_all_full_oproj_and_vproj_poisons_vs_6_oproj_mf": "PASS",
+    "PKO2_dual_tap_catches_half_scale_stealth_oproj_poison": "PASS",
+    "PKO3_exact_zero_revert_after_poison_ejection": "PASS"
+  },
+  "n_pass": 3,
+  "n_total": 3
+}

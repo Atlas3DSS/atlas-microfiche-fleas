@@ -1,0 +1,111 @@
+{
+  "study_id": "PVFT-MOSS-IMAGE-FULL-SFT-CLEAVE-FLEA-01",
+  "prereg_sha256": "7e38162f0a20684a69b6971ffa16d50356a336527464c961c46497550b7ca5a8",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "n_cleaved_matrices": 185,
+  "r32_diff_energy_captured": 0.0203,
+  "sizes_mb": {
+    "full_sft_checkpoint_mb": 5162.9,
+    "cleave_r32_4bit_mb": 33.91,
+    "cleave_r16_4bit_mb": 16.96,
+    "cleave_r8_4bit_mb": 8.48,
+    "r32_compression_x": 152.2,
+    "r8_compression_x": 608.9
+  },
+  "mean_summary": {
+    "base_cos": 0.66209,
+    "r8_cos": 0.66417,
+    "r16_cos": 0.67693,
+    "r32_cos": 0.68526,
+    "r32_psnr_db": 16.16
+  },
+  "per_prompt": {
+    "clockwork_orrery": {
+      "base_model": {
+        "size_mb": 0.0,
+        "compression_x": 0.0,
+        "sample_s": 2.914,
+        "latent_cos_vs_sft": 0.58049,
+        "rgb_psnr_vs_sft_db": 14.74
+      },
+      "full_sft_5gb": {
+        "size_mb": 5162.91,
+        "compression_x": 1.0,
+        "sample_s": 3.773,
+        "latent_cos_vs_sft": 1.0,
+        "rgb_psnr_vs_sft_db": 99.9
+      },
+      "cleave_r32_4b": {
+        "size_mb": 33.91,
+        "compression_x": 152.2,
+        "sample_s": 2.279,
+        "latent_cos_vs_sft": 0.60572,
+        "rgb_psnr_vs_sft_db": 14.89
+      },
+      "cleave_r16_4b": {
+        "size_mb": 16.96,
+        "compression_x": 304.5,
+        "sample_s": 2.23,
+        "latent_cos_vs_sft": 0.59936,
+        "rgb_psnr_vs_sft_db": 14.9
+      },
+      "cleave_r8_4b": {
+        "size_mb": 8.48,
+        "compression_x": 608.9,
+        "sample_s": 2.203,
+        "latent_cos_vs_sft": 0.57959,
+        "rgb_psnr_vs_sft_db": 14.74
+      }
+    },
+    "alpine_observatory": {
+      "base_model": {
+        "size_mb": 0.0,
+        "compression_x": 0.0,
+        "sample_s": 1.849,
+        "latent_cos_vs_sft": 0.74368,
+        "rgb_psnr_vs_sft_db": 16.81
+      },
+      "full_sft_5gb": {
+        "size_mb": 5162.91,
+        "compression_x": 1.0,
+        "sample_s": 1.798,
+        "latent_cos_vs_sft": 1.0,
+        "rgb_psnr_vs_sft_db": 99.9
+      },
+      "cleave_r32_4b": {
+        "size_mb": 33.91,
+        "compression_x": 152.2,
+        "sample_s": 2.266,
+        "latent_cos_vs_sft": 0.7648,
+        "rgb_psnr_vs_sft_db": 17.42
+      },
+      "cleave_r16_4b": {
+        "size_mb": 16.96,
+        "compression_x": 304.5,
+        "sample_s": 2.261,
+        "latent_cos_vs_sft": 0.7545,
+        "rgb_psnr_vs_sft_db": 17.21
+      },
+      "cleave_r8_4b": {
+        "size_mb": 8.48,
+        "compression_x": 608.9,
+        "sample_s": 2.196,
+        "latent_cos_vs_sft": 0.74874,
+        "rgb_psnr_vs_sft_db": 16.95
+      }
+    }
+  },
+  "plates": [
+    "/home/orwel/dev_genius/experiments/kernals/results/moss_image_sft_cleave_flea_01_20261220/moss_cleave_plate_clockwork_orrery.png",
+    "/home/orwel/dev_genius/experiments/kernals/results/moss_image_sft_cleave_flea_01_20261220/moss_cleave_plate_alpine_observatory.png"
+  ],
+  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/moss_image_sft_cleave_flea_01_20261220/atlas_moss_image_sft_cleave_demo_01.mp4",
+  "elapsed_s": 65.84,
+  "verdicts": {
+    "MC1_cleaved_r32_4bit_beats_base_sharply_both_prompts": "FLOP",
+    "MC2_monotonic_cleave_knee_base_lt_r8_lt_r16_lt_r32": "PASS",
+    "MC3_real_768x768_plates_and_mp4_rendered_cleanly": "PASS"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}

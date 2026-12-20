@@ -1,0 +1,108 @@
+{
+  "study_id": "PVFT-QWEN-IMAGE-DUAL-FLEA-02",
+  "prereg_sha256": "c8cdff744c823d3b6089cf700d39effbfadd7f2261317599960f63f766a0f8a1",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "sizes_mb": {
+    "full_stack_mb": 947.05,
+    "dual_flea_r8r4_4bit_mb": 14.51,
+    "ultra_flea_r4r2_4bit_mb": 7.26,
+    "dual_compression_x": 65.3,
+    "ultra_compression_x": 130.5
+  },
+  "mean_summary": {
+    "dual_r8r4_cos": 0.96631,
+    "dual_r8r4_psnr_db": 25.14,
+    "ultra_r4r2_cos": 0.95528,
+    "ultra_r4r2_psnr_db": 23.87,
+    "dual_beats_turbo_only_both": false
+  },
+  "per_prompt": {
+    "resin_dragon_diorama": {
+      "base_8step": {
+        "size_mb": 0.0,
+        "compression_x": 0.0,
+        "sample_s": 26.168,
+        "latent_cos_vs_full_stack": 0.96467,
+        "rgb_psnr_vs_full_stack_db": 24.24
+      },
+      "turbo_only_871mb": {
+        "size_mb": 871.005,
+        "compression_x": 1.1,
+        "sample_s": 4.964,
+        "latent_cos_vs_full_stack": 0.97952,
+        "rgb_psnr_vs_full_stack_db": 27.52
+      },
+      "full_stack_948mb": {
+        "size_mb": 947.055,
+        "compression_x": 1.0,
+        "sample_s": 2.589,
+        "latent_cos_vs_full_stack": 1.0,
+        "rgb_psnr_vs_full_stack_db": 99.9
+      },
+      "dual_flea_r8r4": {
+        "size_mb": 14.507,
+        "compression_x": 65.3,
+        "sample_s": 2.549,
+        "latent_cos_vs_full_stack": 0.99238,
+        "rgb_psnr_vs_full_stack_db": 30.17
+      },
+      "ultra_flea_r4r2": {
+        "size_mb": 7.257,
+        "compression_x": 130.5,
+        "sample_s": 2.414,
+        "latent_cos_vs_full_stack": 0.976,
+        "rgb_psnr_vs_full_stack_db": 27.98
+      }
+    },
+    "ancient_harbor_mosaic": {
+      "base_8step": {
+        "size_mb": 0.0,
+        "compression_x": 0.0,
+        "sample_s": 1.389,
+        "latent_cos_vs_full_stack": 0.90748,
+        "rgb_psnr_vs_full_stack_db": 18.11
+      },
+      "turbo_only_871mb": {
+        "size_mb": 871.005,
+        "compression_x": 1.1,
+        "sample_s": 0.814,
+        "latent_cos_vs_full_stack": 0.97326,
+        "rgb_psnr_vs_full_stack_db": 20.85
+      },
+      "full_stack_948mb": {
+        "size_mb": 947.055,
+        "compression_x": 1.0,
+        "sample_s": 0.85,
+        "latent_cos_vs_full_stack": 1.0,
+        "rgb_psnr_vs_full_stack_db": 99.9
+      },
+      "dual_flea_r8r4": {
+        "size_mb": 14.507,
+        "compression_x": 65.3,
+        "sample_s": 0.874,
+        "latent_cos_vs_full_stack": 0.94024,
+        "rgb_psnr_vs_full_stack_db": 20.1
+      },
+      "ultra_flea_r4r2": {
+        "size_mb": 7.257,
+        "compression_x": 130.5,
+        "sample_s": 0.835,
+        "latent_cos_vs_full_stack": 0.93457,
+        "rgb_psnr_vs_full_stack_db": 19.76
+      }
+    }
+  },
+  "plates": [
+    "/home/orwel/dev_genius/experiments/kernals/results/qwen_image_dual_flea_02_20261220/qwen_dual_flea_plate_resin_dragon_diorama.png",
+    "/home/orwel/dev_genius/experiments/kernals/results/qwen_image_dual_flea_02_20261220/qwen_dual_flea_plate_ancient_harbor_mosaic.png"
+  ],
+  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/qwen_image_dual_flea_02_20261220/atlas_qwen_image_dual_flea_demo_02.mp4",
+  "elapsed_s": 124.22,
+  "verdicts": {
+    "DF1_dual_flea_14mb_matches_948mb_stack_cos_ge_0p96_psnr_22": "PASS",
+    "DF2_ultra_dual_flea_7mb_130x_smaller_beats_base_both_prompts": "PASS",
+    "DF3_dual_flea_distinct_from_turbo_only_and_1080p_mp4_valid": "FLOP"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}

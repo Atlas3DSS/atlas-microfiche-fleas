@@ -1,0 +1,66 @@
+{
+  "export_id": "EXPORT-QWEN35-4B-MICROFICHE-PACK-HF-01",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "gpu": "Tesla V100-PCIE-32GB",
+  "bytes_per_tile": 26656,
+  "awq_pack_roundtrip_err": 0.0,
+  "mf_pack_roundtrip_err": 0.0,
+  "fp16_mean_nll": 2.37866,
+  "int4_awq_r4_mean_nll": 2.43813,
+  "routed_microfiche_mean_nll": 2.0823,
+  "wins_vs_fp16": "6/6",
+  "route_accuracy": "47/48",
+  "ood_abstain_3lang": "24/24",
+  "ood_max_nll_drift": 0.0,
+  "per_domain": {
+    "python_code": {
+      "fp16": 3.45027,
+      "int4_awq": 3.51009,
+      "routed_mf": 3.31166
+    },
+    "json_hex": {
+      "fp16": 1.61203,
+      "int4_awq": 1.64493,
+      "routed_mf": 1.42952
+    },
+    "chemistry_spec": {
+      "fp16": 4.54106,
+      "int4_awq": 4.58876,
+      "routed_mf": 4.20752
+    },
+    "greek_ipa": {
+      "fp16": 1.49235,
+      "int4_awq": 1.54689,
+      "routed_mf": 1.12573
+    },
+    "arabic_ipa": {
+      "fp16": 1.68982,
+      "int4_awq": 1.74418,
+      "routed_mf": 1.33163
+    },
+    "german_ipa": {
+      "fp16": 1.4864,
+      "int4_awq": 1.59393,
+      "routed_mf": 1.08776
+    }
+  },
+  "files": {
+    "qwen35_4b_awq_r4_repair_int4pack.safetensors": {
+      "bytes": 1205056,
+      "sha256": "4c1ad7483289d5841f3b29b605e0acf78e2bc8cc22f6e0cf30e27b3b21965b91"
+    },
+    "qwen35_4b_microfiche_6dom_oproj_r1_int4pack.safetensors": {
+      "bytes": 160520,
+      "sha256": "0f3f73ad347f3d67b97c3325227b70af4a737dce6352e1e72298fbcbe1307f44"
+    },
+    "qwen35_4b_plato_key_dualtap_L15_L31_k48.safetensors": {
+      "bytes": 589736,
+      "sha256": "a10e208358bb00bee5d9427cb484e935ff93117eb76a90f80670c358cad65b18"
+    },
+    "qwen35_4b_belnap_router_k6_nnls.json": {
+      "bytes": 1522755,
+      "sha256": "f46f957ce6231202904c16cb3964b3109dfbb22f0357a9b13375991af26b27eb"
+    }
+  },
+  "elapsed_s": 113.35
+}

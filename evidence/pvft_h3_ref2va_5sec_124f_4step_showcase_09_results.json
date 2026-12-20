@@ -1,0 +1,111 @@
+{
+  "study_id": "PVFT-H3-REF2VA-5SEC-124F-4STEP-SHOWCASE-09",
+  "prereg_sha256": "e012cf46bf91d8b738c679f4dd5c7e03b9331f168a3c71dc7d4f5be16c0afa25",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "width": 768,
+  "height": 448,
+  "length_frames": 124,
+  "duration_s": 5.1667,
+  "steps": 4,
+  "energy_captured": {
+    "ref2va": {
+      "4": 0.99712,
+      "2": 0.9891
+    },
+    "motion": {
+      "4": 0.96614,
+      "2": 0.92279
+    },
+    "beatmatch_v5a": {
+      "4": 0.93173,
+      "2": 0.90449
+    }
+  },
+  "pack_roundtrip_err": 0.0,
+  "exported_atlas_fleas": {
+    "r4": {
+      "path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_b3atmatch_v5a_flea_r4_int4pack.safetensors",
+      "bytes": 4013096,
+      "sha256": "3ef074ddfdb00e013b6e5a4f0df6491a778689be54024fe3b68900728ffe7cbe",
+      "energy_retained": 0.93173,
+      "compression_x": 62.9
+    },
+    "r2": {
+      "path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_b3atmatch_v5a_flea_r2_int4pack.safetensors",
+      "bytes": 2040832,
+      "sha256": "29cd2d2c910f867219c094e3e4bb42edb952e5e9624faaad63753af45238d5b1",
+      "energy_retained": 0.90449,
+      "compression_x": 123.6
+    }
+  },
+  "wav_durations_s": {
+    "full_triple_2254mb": 5.175,
+    "triple_flea_22mb_102x": 5.175,
+    "ultra_triple_11mb_205x": 5.175
+  },
+  "arms": {
+    "base_4step_0mb": {
+      "size_mb": 0.0,
+      "compression_x": 0.0,
+      "ms": 7379.18,
+      "n_frames": 124,
+      "duration_s": 5.167,
+      "vid_cos_vs_full_2254mb": 0.63666,
+      "aud_cos_vs_full_2254mb": 0.73608,
+      "rgb_psnr_vs_full_2254mb_db": 13.27,
+      "motion_l1": 0.00921,
+      "audio_rms": 0.09391
+    },
+    "full_triple_2254mb": {
+      "size_mb": 2254.15,
+      "compression_x": 1.0,
+      "ms": 10376.06,
+      "n_frames": 124,
+      "duration_s": 5.167,
+      "vid_cos_vs_full_2254mb": 0.99991,
+      "aud_cos_vs_full_2254mb": 1.0,
+      "rgb_psnr_vs_full_2254mb_db": 99.9,
+      "motion_l1": 0.03268,
+      "audio_rms": 0.24123
+    },
+    "triple_flea_22mb_102x": {
+      "size_mb": 22.24,
+      "compression_x": 101.4,
+      "ms": 9957.43,
+      "n_frames": 124,
+      "duration_s": 5.167,
+      "vid_cos_vs_full_2254mb": 0.89097,
+      "aud_cos_vs_full_2254mb": 0.96449,
+      "rgb_psnr_vs_full_2254mb_db": 16.64,
+      "motion_l1": 0.03179,
+      "audio_rms": 0.23397
+    },
+    "ultra_triple_11mb_205x": {
+      "size_mb": 11.12,
+      "compression_x": 202.7,
+      "ms": 9977.4,
+      "n_frames": 124,
+      "duration_s": 5.167,
+      "vid_cos_vs_full_2254mb": 0.89352,
+      "aud_cos_vs_full_2254mb": 0.92639,
+      "rgb_psnr_vs_full_2254mb_db": 17.21,
+      "motion_l1": 0.03159,
+      "audio_rms": 0.22927
+    }
+  },
+  "plate_4col_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/h3_ref2va_5sec_124f_4col_plate.png",
+  "mp4_2x2_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_ref2va_5sec_124f_2x2_showcase_09.mp4",
+  "mp4_2x2_bytes": 4237844,
+  "mp4_2x2_sha256": "e324a61db2dd3e780b0827be4b21f9f2f6109d278c465ce44512a6893a38e8bd",
+  "mp4_sbs_ab_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_5sec_124f_4step_showcase_09_20261220/atlas_h3_ref2va_5sec_full_vs_flea_sbs_09.mp4",
+  "mp4_sbs_ab_bytes": 10142651,
+  "mp4_sbs_ab_sha256": "3b1f230906f0e8130fe8d8fa3bc5115b7e7c6e0b5843e5aeded341a6b6eb77ba",
+  "verdicts": {
+    "SH1_5sec_triple_flea_preserves_av_fidelity": "PASS",
+    "SH2_5sec_triple_flea_100x_smaller_and_faster": "PASS",
+    "SH3_true_motion_ab_mp4_uncompressed_wavs_and_packed_flea_exported": "PASS"
+  },
+  "n_pass": 3,
+  "n_total": 3,
+  "audio_interleave_fix": "Verified aud_vae output shape [T, 2] -> fixed planar [2, T] write bug to true interleaved [T, 2] 32kHz stereo PCM"
+}

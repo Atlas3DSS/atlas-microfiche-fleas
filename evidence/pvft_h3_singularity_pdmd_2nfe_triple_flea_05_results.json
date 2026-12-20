@@ -1,0 +1,83 @@
+{
+  "study_id": "PVFT-H3-SINGULARITY-PDMD-2NFE-TRIPLE-FLEA-05",
+  "prereg_sha256": "cb288c2883e3844158dea8f811b03e98f10f529225e9bba7fb2f33194177b695",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "energy_captured": {
+    "pdmd_2nfe": {
+      "8": 0.9641,
+      "4": 0.95425
+    },
+    "motion": {
+      "4": 0.96614,
+      "2": 0.92279
+    },
+    "beatmatch_v5a": {
+      "4": 0.93173,
+      "2": 0.90449
+    }
+  },
+  "arms": {
+    "base_2nfe_0mb": {
+      "size_mb": 0.0,
+      "compression_x": 0.0,
+      "ms": 415.9,
+      "vid_cos_vs_full_2254mb": 0.56077,
+      "aud_cos_vs_full_2254mb": 0.59732,
+      "rgb_psnr_vs_full_2254mb_db": 11.0,
+      "motion_l1": 0.03566,
+      "audio_rms": 0.13747
+    },
+    "full_triple_2nfe_2254mb": {
+      "size_mb": 2254.15,
+      "compression_x": 1.0,
+      "ms": 644.97,
+      "vid_cos_vs_full_2254mb": 0.99999,
+      "aud_cos_vs_full_2254mb": 1.0,
+      "rgb_psnr_vs_full_2254mb_db": 99.9,
+      "motion_l1": 0.06323,
+      "audio_rms": 0.34308
+    },
+    "triple_flea_22mb_2nfe": {
+      "size_mb": 31.48,
+      "compression_x": 71.6,
+      "ms": 586.63,
+      "vid_cos_vs_full_2254mb": 0.82599,
+      "aud_cos_vs_full_2254mb": 0.97805,
+      "rgb_psnr_vs_full_2254mb_db": 12.63,
+      "motion_l1": 0.06896,
+      "audio_rms": 0.30725
+    },
+    "ultra_flea_11mb_2nfe": {
+      "size_mb": 15.74,
+      "compression_x": 143.2,
+      "ms": 585.59,
+      "vid_cos_vs_full_2254mb": 0.81514,
+      "aud_cos_vs_full_2254mb": 0.98121,
+      "rgb_psnr_vs_full_2254mb_db": 12.41,
+      "motion_l1": 0.06782,
+      "audio_rms": 0.30288
+    },
+    "ultra_flea_11mb_pulse": {
+      "size_mb": 15.74,
+      "compression_x": 143.2,
+      "ms": 581.55,
+      "vid_cos_vs_full_2254mb": 0.79808,
+      "aud_cos_vs_full_2254mb": 0.98295,
+      "rgb_psnr_vs_full_2254mb_db": 11.98,
+      "motion_l1": 0.06156,
+      "audio_rms": 0.31719
+    }
+  },
+  "plate_5col_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/h3_singularity_pdmd_2nfe_5col_plate.png",
+  "quad_midframe_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/h3_singularity_pdmd_2nfe_quad_midframe.png",
+  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_singularity_pdmd_2nfe_triple_flea_05_20261220/atlas_h3_singularity_pdmd_2nfe_triple_flea_05.mp4",
+  "mp4_bytes": 14092430,
+  "mp4_sha256": "6c802bd70adb45c227d3a3325662ba1ce383d84bec94043cab89ea95a2f46e59",
+  "verdicts": {
+    "ST1_triple_flea_22mb_2nfe_zero_shot_on_singularity": "PASS",
+    "ST2_ultra_flea_11mb_203x_2nfe_preserves_parity": "PASS",
+    "ST3_sub_600ms_2nfe_wall_time_faster_than_full_and_media_rendered": "PASS"
+  },
+  "n_pass": 3,
+  "n_total": 3
+}

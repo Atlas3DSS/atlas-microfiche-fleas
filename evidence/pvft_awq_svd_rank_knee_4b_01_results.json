@@ -1,0 +1,122 @@
+{
+  "study_id": "PVFT-AWQ-SVD-RANK-KNEE-4B-01",
+  "prereg_sha256": "6bd6bc400509f2faeebbb9786c3b4b783047b8aade414733e3f276556ba5712b",
+  "gpu": "Tesla V100-PCIE-32GB",
+  "ranks": [
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "int3_group32": {
+    "bits": 3,
+    "group_size": 32,
+    "mean_fp16": 3.11981,
+    "mean_raw": 3.4735,
+    "gap_nats": 0.35369,
+    "by_rank": {
+      "4": {
+        "rank": 4,
+        "adapter_4bit_mb": 1.12,
+        "pct_of_weights": 0.066,
+        "mean_nll": 3.3663,
+        "recovery_frac": 0.3031,
+        "improved_domains": "4/4"
+      },
+      "8": {
+        "rank": 8,
+        "adapter_4bit_mb": 2.25,
+        "pct_of_weights": 0.132,
+        "mean_nll": 3.36673,
+        "recovery_frac": 0.3019,
+        "improved_domains": "4/4"
+      },
+      "16": {
+        "rank": 16,
+        "adapter_4bit_mb": 4.5,
+        "pct_of_weights": 0.264,
+        "mean_nll": 3.35981,
+        "recovery_frac": 0.3214,
+        "improved_domains": "4/4"
+      },
+      "32": {
+        "rank": 32,
+        "adapter_4bit_mb": 9.0,
+        "pct_of_weights": 0.529,
+        "mean_nll": 3.3597,
+        "recovery_frac": 0.3217,
+        "improved_domains": "4/4"
+      },
+      "64": {
+        "rank": 64,
+        "adapter_4bit_mb": 18.0,
+        "pct_of_weights": 1.058,
+        "mean_nll": 3.35414,
+        "recovery_frac": 0.3375,
+        "improved_domains": "4/4"
+      }
+    }
+  },
+  "int4_group64": {
+    "bits": 4,
+    "group_size": 64,
+    "mean_fp16": 3.11981,
+    "mean_raw": 3.19771,
+    "gap_nats": 0.0779,
+    "by_rank": {
+      "4": {
+        "rank": 4,
+        "adapter_4bit_mb": 1.12,
+        "pct_of_weights": 0.066,
+        "mean_nll": 3.17006,
+        "recovery_frac": 0.3549,
+        "improved_domains": "4/4"
+      },
+      "8": {
+        "rank": 8,
+        "adapter_4bit_mb": 2.25,
+        "pct_of_weights": 0.132,
+        "mean_nll": 3.16929,
+        "recovery_frac": 0.3648,
+        "improved_domains": "4/4"
+      },
+      "16": {
+        "rank": 16,
+        "adapter_4bit_mb": 4.5,
+        "pct_of_weights": 0.264,
+        "mean_nll": 3.16854,
+        "recovery_frac": 0.3744,
+        "improved_domains": "4/4"
+      },
+      "32": {
+        "rank": 32,
+        "adapter_4bit_mb": 9.0,
+        "pct_of_weights": 0.529,
+        "mean_nll": 3.1686,
+        "recovery_frac": 0.3737,
+        "improved_domains": "4/4"
+      },
+      "64": {
+        "rank": 64,
+        "adapter_4bit_mb": 18.0,
+        "pct_of_weights": 1.058,
+        "mean_nll": 3.16765,
+        "recovery_frac": 0.3859,
+        "improved_domains": "4/4"
+      }
+    }
+  },
+  "r16_share_of_r64": {
+    "int3": 0.9523,
+    "int4": 0.9702
+  },
+  "elapsed_s": 82.31,
+  "verdicts": {
+    "RK1_monotonic_recovery_int3_and_int4": "FLOP",
+    "RK2_rank64_recovers_ge_50pct_int3_and_int4": "FLOP",
+    "RK3_rank16_captures_ge_65pct_of_rank64_at_4x_smaller_size": "PASS"
+  },
+  "n_pass": 1,
+  "n_total": 3
+}

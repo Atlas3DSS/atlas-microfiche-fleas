@@ -1,0 +1,389 @@
+{
+  "study_id": "PVFT-XFAMILY-LONGCTX-DECAY-LAW-07",
+  "prereg_sha256": "f0919ba169dd3471725ac9f6942661c2fc8305606dd36ebce543e0b559bd92a9",
+  "gpu": "Tesla V100-PCIE-32GB",
+  "mf_layers": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23,
+    27
+  ],
+  "families": {
+    "llama3_3b": {
+      "n_quant_linears": 196,
+      "fp16_short_mean": 2.80147,
+      "mf_short_mean": 2.43522,
+      "short_wins_vs_fp16": 6,
+      "fp16_long1024_mean": {
+        "full": 2.24116,
+        "head": 2.2409,
+        "mid": 2.05251,
+        "tail": 2.33579
+      },
+      "stock_int4_awq_long1024_mean": {
+        "full": 2.31637,
+        "head": 2.30851,
+        "mid": 2.1162,
+        "tail": 2.42058
+      },
+      "schedules": {
+        "static": {
+          "mean": {
+            "full": 2.16677,
+            "head": 1.96956,
+            "mid": 1.94881,
+            "tail": 2.37474
+          },
+          "wins_vs_fp16": 4,
+          "per_domain": {
+            "python_code": {
+              "full": 3.93183,
+              "head": 2.84939,
+              "mid": 3.24563,
+              "tail": 4.81787,
+              "n": 1023
+            },
+            "json_hex": {
+              "full": 1.21092,
+              "head": 0.51612,
+              "mid": 1.44668,
+              "tail": 1.44088,
+              "n": 1023
+            },
+            "chemistry_spec": {
+              "full": 4.23051,
+              "head": 4.82459,
+              "mid": 3.51346,
+              "tail": 4.29211,
+              "n": 1023
+            },
+            "greek_ipa": {
+              "full": 1.1957,
+              "head": 1.06085,
+              "mid": 1.09348,
+              "tail": 1.31446,
+              "n": 1023
+            },
+            "arabic_ipa": {
+              "full": 1.34327,
+              "head": 1.46015,
+              "mid": 1.44434,
+              "tail": 1.23408,
+              "n": 1023
+            },
+            "german_ipa": {
+              "full": 1.08836,
+              "head": 1.10627,
+              "mid": 0.94929,
+              "tail": 1.14906,
+              "n": 1023
+            }
+          }
+        },
+        "exp300": {
+          "mean": {
+            "full": 2.15103,
+            "head": 1.94161,
+            "mid": 1.96996,
+            "tail": 2.34666
+          },
+          "wins_vs_fp16": 6,
+          "per_domain": {
+            "python_code": {
+              "full": 3.78111,
+              "head": 2.74349,
+              "mid": 3.27618,
+              "tail": 4.5539,
+              "n": 1023
+            },
+            "json_hex": {
+              "full": 1.12873,
+              "head": 0.51544,
+              "mid": 1.35149,
+              "tail": 1.32438,
+              "n": 1023
+            },
+            "chemistry_spec": {
+              "full": 4.24885,
+              "head": 4.85447,
+              "mid": 3.45859,
+              "tail": 4.34135,
+              "n": 1023
+            },
+            "greek_ipa": {
+              "full": 1.2256,
+              "head": 0.99958,
+              "mid": 1.20076,
+              "tail": 1.35127,
+              "n": 1023
+            },
+            "arabic_ipa": {
+              "full": 1.38131,
+              "head": 1.43166,
+              "mid": 1.53904,
+              "tail": 1.27707,
+              "n": 1023
+            },
+            "german_ipa": {
+              "full": 1.14058,
+              "head": 1.105,
+              "mid": 0.9937,
+              "tail": 1.23199,
+              "n": 1023
+            }
+          }
+        },
+        "step_cut512": {
+          "mean": {
+            "full": 2.17128,
+            "head": 1.96956,
+            "mid": 1.94881,
+            "tail": 2.38379
+          },
+          "wins_vs_fp16": 6,
+          "per_domain": {
+            "python_code": {
+              "full": 3.82143,
+              "head": 2.84939,
+              "mid": 3.24563,
+              "tail": 4.59686,
+              "n": 1023
+            },
+            "json_hex": {
+              "full": 1.16209,
+              "head": 0.51612,
+              "mid": 1.44668,
+              "tail": 1.34313,
+              "n": 1023
+            },
+            "chemistry_spec": {
+              "full": 4.25999,
+              "head": 4.82459,
+              "mid": 3.51346,
+              "tail": 4.35113,
+              "n": 1023
+            },
+            "greek_ipa": {
+              "full": 1.24812,
+              "head": 1.06085,
+              "mid": 1.09348,
+              "tail": 1.4194,
+              "n": 1023
+            },
+            "arabic_ipa": {
+              "full": 1.39415,
+              "head": 1.46015,
+              "mid": 1.44434,
+              "tail": 1.33595,
+              "n": 1023
+            },
+            "german_ipa": {
+              "full": 1.14192,
+              "head": 1.10627,
+              "mid": 0.94929,
+              "tail": 1.25628,
+              "n": 1023
+            }
+          }
+        }
+      },
+      "best_schedule_full": "exp300",
+      "exp300_beats_static_tail": true,
+      "best_wins_vs_fp16": 6
+    },
+    "qwen25_7b": {
+      "n_quant_linears": 196,
+      "fp16_short_mean": 2.69333,
+      "mf_short_mean": 2.32415,
+      "short_wins_vs_fp16": 5,
+      "fp16_long1024_mean": {
+        "full": 2.14011,
+        "head": 2.17507,
+        "mid": 1.78118,
+        "tail": 2.30242
+      },
+      "stock_int4_awq_long1024_mean": {
+        "full": 2.18277,
+        "head": 2.20559,
+        "mid": 1.82188,
+        "tail": 2.35214
+      },
+      "schedules": {
+        "static": {
+          "mean": {
+            "full": 2.10167,
+            "head": 1.86657,
+            "mid": 1.73985,
+            "tail": 2.40071
+          },
+          "wins_vs_fp16": 3,
+          "per_domain": {
+            "python_code": {
+              "full": 3.73853,
+              "head": 2.74852,
+              "mid": 2.88906,
+              "tail": 4.66007,
+              "n": 1023
+            },
+            "json_hex": {
+              "full": 1.06834,
+              "head": 0.38257,
+              "mid": 0.2264,
+              "tail": 1.83368,
+              "n": 1023
+            },
+            "chemistry_spec": {
+              "full": 4.04437,
+              "head": 4.65865,
+              "mid": 3.31685,
+              "tail": 4.1011,
+              "n": 1023
+            },
+            "greek_ipa": {
+              "full": 0.82244,
+              "head": 0.67277,
+              "mid": 0.82173,
+              "tail": 0.89778,
+              "n": 1023
+            },
+            "arabic_ipa": {
+              "full": 1.50427,
+              "head": 1.44714,
+              "mid": 1.85682,
+              "tail": 1.35626,
+              "n": 1023
+            },
+            "german_ipa": {
+              "full": 1.43205,
+              "head": 1.28977,
+              "mid": 1.32823,
+              "tail": 1.55534,
+              "n": 1023
+            }
+          }
+        },
+        "exp300": {
+          "mean": {
+            "full": 2.03284,
+            "head": 1.82838,
+            "mid": 1.70941,
+            "tail": 2.29729
+          },
+          "wins_vs_fp16": 6,
+          "per_domain": {
+            "python_code": {
+              "full": 3.58914,
+              "head": 2.60449,
+              "mid": 2.9356,
+              "tail": 4.40983,
+              "n": 1023
+            },
+            "json_hex": {
+              "full": 0.97359,
+              "head": 0.3517,
+              "mid": 0.21973,
+              "tail": 1.6628,
+              "n": 1023
+            },
+            "chemistry_spec": {
+              "full": 3.80255,
+              "head": 4.62117,
+              "mid": 2.99145,
+              "tail": 3.79879,
+              "n": 1023
+            },
+            "greek_ipa": {
+              "full": 0.89494,
+              "head": 0.66957,
+              "mid": 0.90799,
+              "tail": 1.0013,
+              "n": 1023
+            },
+            "arabic_ipa": {
+              "full": 1.51428,
+              "head": 1.43436,
+              "mid": 1.92687,
+              "tail": 1.34762,
+              "n": 1023
+            },
+            "german_ipa": {
+              "full": 1.42252,
+              "head": 1.28896,
+              "mid": 1.27482,
+              "tail": 1.56342,
+              "n": 1023
+            }
+          }
+        },
+        "step_cut512": {
+          "mean": {
+            "full": 2.0749,
+            "head": 1.86657,
+            "mid": 1.73985,
+            "tail": 2.34712
+          },
+          "wins_vs_fp16": 5,
+          "per_domain": {
+            "python_code": {
+              "full": 3.65288,
+              "head": 2.74852,
+              "mid": 2.88906,
+              "tail": 4.48861,
+              "n": 1023
+            },
+            "json_hex": {
+              "full": 0.98897,
+              "head": 0.38257,
+              "mid": 0.2264,
+              "tail": 1.67479,
+              "n": 1023
+            },
+            "chemistry_spec": {
+              "full": 3.92792,
+              "head": 4.65865,
+              "mid": 3.31685,
+              "tail": 3.86797,
+              "n": 1023
+            },
+            "greek_ipa": {
+              "full": 0.89171,
+              "head": 0.67277,
+              "mid": 0.82173,
+              "tail": 1.03645,
+              "n": 1023
+            },
+            "arabic_ipa": {
+              "full": 1.53822,
+              "head": 1.44714,
+              "mid": 1.85682,
+              "tail": 1.42423,
+              "n": 1023
+            },
+            "german_ipa": {
+              "full": 1.4497,
+              "head": 1.28977,
+              "mid": 1.32823,
+              "tail": 1.59067,
+              "n": 1023
+            }
+          }
+        }
+      },
+      "best_schedule_full": "exp300",
+      "exp300_beats_static_tail": true,
+      "best_wins_vs_fp16": 6
+    }
+  },
+  "exp300_beats_static_tail_families": 2,
+  "elapsed_s": 135.21,
+  "verdicts": {
+    "XL1_dense_gqa_longctx_1024_beats_fp16_on_both_families": "PASS",
+    "XL2_dense_gqa_alpha_decay_vs_static_tail_measurement": "PASS",
+    "XL3_short_pure_6of6_preserved_on_both_families": "FLOP"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}

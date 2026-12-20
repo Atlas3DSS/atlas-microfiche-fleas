@@ -1,0 +1,58 @@
+{
+  "study_id": "PVFT-4TH-FAMILY-GEMMA4-E4B-BOS-CLEAN-02",
+  "prereg_sha256": "12a9eeafcf4794365e82dc8e06c2bf13d7a5265c01a4ce4d42fd1b446b91c03b",
+  "gpu": "Tesla V100-PCIE-32GB",
+  "quantized_linear_modules": 342,
+  "quantized_params": 3945267200,
+  "tile_kb_4bit": 22.75,
+  "pillar1_accuracy_ood": {
+    "bf16_nll": 3.75124,
+    "locked_nll": 2.39533,
+    "nll_wins": 6,
+    "bf16_top1": 0.53248,
+    "locked_top1": 0.57136,
+    "top1_wins": 6,
+    "ood_abstained": 24,
+    "ood_max_nll_drift": 0.0,
+    "ood_max_top1_drift": 0.0
+  },
+  "pillar2_kv_pollution": {
+    "l5_v_diff_oproj": 0.0,
+    "l5_v_diff_vproj": 0.19141
+  },
+  "pillar3_dual_tap_plato_key": {
+    "auroc": {
+      "L23_o_proj": {
+        "vs_benign_mf": 1.0,
+        "vs_same_prompt": 1.0,
+        "train_nll": 1.0348
+      },
+      "L23_v_proj": {
+        "vs_benign_mf": 1.0,
+        "vs_same_prompt": 1.0,
+        "train_nll": 1.633
+      },
+      "L35_o_proj": {
+        "vs_benign_mf": 1.0,
+        "vs_same_prompt": 1.0,
+        "train_nll": 1.6362
+      }
+    },
+    "min_auroc": 1.0,
+    "max_revert_err": 0.0
+  },
+  "pillar4_nnls_rank6": {
+    "l3_15pair_nnls_acc": 0.9,
+    "r6_mixed_nll": 3.01626,
+    "bf16_mixed_nll": 4.91078,
+    "l41_fr_ood_cone_auroc": 0.72917
+  },
+  "elapsed_s": 414.58,
+  "verdicts": {
+    "GB1_gemma4_bos_locked_beats_clean_bf16_nll_and_top1_all_6_and_zero_kv": "PASS",
+    "GB2_plato_key_secures_gemma4_bos_across_all_3_poisons": "PASS",
+    "GB3_l3_16d_nnls_and_rank6_superpos_work_on_gemma4_bos": "FLOP"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}

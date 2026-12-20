@@ -1,0 +1,88 @@
+{
+  "study_id": "PVFT-H3-HYBRID-768P-2NFE-STEP-SCHED-REFINER-07",
+  "prereg_sha256": "14b20d4e2e4e557be0ee58c34ce1dfcca62777ee9416c9072451d9359ebd3641",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "energy_captured": {
+    "refiner_2k": {
+      "8": 0.98019,
+      "4": 0.95271
+    },
+    "pdmd_2nfe": {
+      "8": 0.9641,
+      "4": 0.95425
+    },
+    "beatmatch_v5a": {
+      "4": 0.93173,
+      "2": 0.90449
+    }
+  },
+  "arms": {
+    "pdmd_flea_free_pose_22mb": {
+      "size_mb": 22.24,
+      "compression_x": 346.3,
+      "ms": 1207.58,
+      "vid_cos_vs_step_sched_teacher": 0.55354,
+      "aud_cos_vs_step_sched_teacher": 0.84411,
+      "vid_cos_vs_free_pose": 0.99996,
+      "rgb_psnr_vs_teacher_db": 9.77,
+      "motion_l1": 0.03495,
+      "audio_rms": 0.19834
+    },
+    "refiner_locked_070_070": {
+      "size_mb": 40.72,
+      "compression_x": 189.2,
+      "ms": 1361.77,
+      "vid_cos_vs_step_sched_teacher": 0.3263,
+      "aud_cos_vs_step_sched_teacher": 0.82239,
+      "vid_cos_vs_free_pose": 0.32426,
+      "rgb_psnr_vs_teacher_db": 8.72,
+      "motion_l1": 0.04856,
+      "audio_rms": 0.31201
+    },
+    "full_7703mb_step_sched": {
+      "size_mb": 7702.77,
+      "compression_x": 1.0,
+      "ms": 1360.23,
+      "vid_cos_vs_step_sched_teacher": 0.99996,
+      "aud_cos_vs_step_sched_teacher": 1.0,
+      "vid_cos_vs_free_pose": 0.55354,
+      "rgb_psnr_vs_teacher_db": 99.9,
+      "motion_l1": 0.03864,
+      "audio_rms": 0.2815
+    },
+    "hd_flea_41mb_step_sched": {
+      "size_mb": 40.72,
+      "compression_x": 189.2,
+      "ms": 1263.08,
+      "vid_cos_vs_step_sched_teacher": 0.56222,
+      "aud_cos_vs_step_sched_teacher": 0.94447,
+      "vid_cos_vs_free_pose": 0.85108,
+      "rgb_psnr_vs_teacher_db": 9.91,
+      "motion_l1": 0.034,
+      "audio_rms": 0.22174
+    },
+    "ultra_flea_20mb_step_sched": {
+      "size_mb": 20.36,
+      "compression_x": 378.3,
+      "ms": 1279.5,
+      "vid_cos_vs_step_sched_teacher": 0.5269,
+      "aud_cos_vs_step_sched_teacher": 0.93374,
+      "vid_cos_vs_free_pose": 0.79885,
+      "rgb_psnr_vs_teacher_db": 9.63,
+      "motion_l1": 0.03347,
+      "audio_rms": 0.20495
+    }
+  },
+  "plate_5col_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_hybrid_768p_step_sched_refiner_07_20261220/h3_hybrid_768p_step_sched_5col_plate.png",
+  "quad_midframe_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_hybrid_768p_step_sched_refiner_07_20261220/h3_hybrid_768p_step_sched_quad_midframe.png",
+  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_hybrid_768p_step_sched_refiner_07_20261220/atlas_h3_hybrid_768p_step_sched_refiner_07.mp4",
+  "mp4_bytes": 7802302,
+  "mp4_sha256": "2969660a030d27c21106acc6545add05b395e9625d08a8365b0a4928d21bc13b",
+  "verdicts": {
+    "SS1_step_sched_41mb_flea_matches_7p7gb_step_sched_teacher": "FLOP",
+    "SS2_step_sched_breaks_refiner_copy_lock_and_preserves_free_pose_trajectory": "PASS",
+    "SS3_faster_than_full_7p7gb_and_20mb_378x_ultra_flea_clears_0p92_audio": "PASS"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}

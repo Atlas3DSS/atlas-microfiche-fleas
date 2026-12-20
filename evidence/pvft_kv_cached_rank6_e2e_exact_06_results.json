@@ -1,0 +1,118 @@
+{
+  "study_id": "PVFT-KV-CACHED-RANK6-E2E-EXACT-06",
+  "prereg_sha256": "4642ca59b97e1ef1464aff3b416b2aca39fbb588a0e06ebc929fd6e84b98b370",
+  "gpu": "Tesla V100-PCIE-32GB",
+  "part1_pure_attn_llama3_3b": {
+    "total_verified_tokens": 576,
+    "total_greedy_mismatches": 0,
+    "real_kv_crops": 170,
+    "ood_abstained": 6
+  },
+  "part2_hybrid_qwen35_4b_08b": {
+    "target_pure_wins": 6,
+    "target_pure_mean": 2.20778,
+    "fp16_pure_mean": 2.4869,
+    "target_mixed_nll": 3.26428,
+    "fp16_mixed_nll": 3.66511,
+    "total_verified_tokens": 2496,
+    "total_greedy_mismatches": 33,
+    "mismatch_rate_pct": 1.3221,
+    "total_gdn_kv_rollbacks": 593,
+    "spurious_third_domain_count": 2,
+    "pure_6dom": {
+      "un": 2.6361,
+      "r6": 2.8949,
+      "uplift_pct": 9.82,
+      "improved": 5,
+      "per_dom_un": {
+        "python_code": 2.5946,
+        "json_hex": 3.3103,
+        "chemistry_spec": 2.0426,
+        "greek_ipa": 3.4286,
+        "arabic_ipa": 2.5946,
+        "german_ipa": 1.8462
+      },
+      "per_dom_r6": {
+        "python_code": 3.0,
+        "json_hex": 3.4286,
+        "chemistry_spec": 2.2857,
+        "greek_ipa": 3.0968,
+        "arabic_ipa": 3.0968,
+        "german_ipa": 2.4615
+      }
+    },
+    "mixed_blends": {
+      "un": 3.2561,
+      "t1": 3.2051,
+      "r6": 3.2592,
+      "uplift_pct": 0.1,
+      "improved": 2,
+      "per_pair_un": {
+        "python_code+chemistry_spec": 2.3704,
+        "arabic_ipa+greek_ipa": 3.3684,
+        "german_ipa+json_hex": 4.5714,
+        "python_code+greek_ipa": 2.6667,
+        "chemistry_spec+arabic_ipa": 4.0,
+        "german_ipa+python_code": 2.56
+      },
+      "per_pair_t1": {
+        "python_code+chemistry_spec": 2.2857,
+        "arabic_ipa+greek_ipa": 3.5556,
+        "german_ipa+json_hex": 4.5714,
+        "python_code+greek_ipa": 2.7826,
+        "chemistry_spec+arabic_ipa": 3.3684,
+        "german_ipa+python_code": 2.6667
+      },
+      "per_pair_r6": {
+        "python_code+chemistry_spec": 2.2857,
+        "arabic_ipa+greek_ipa": 3.0476,
+        "german_ipa+json_hex": 4.5714,
+        "python_code+greek_ipa": 3.0476,
+        "chemistry_spec+arabic_ipa": 3.5556,
+        "german_ipa+python_code": 3.0476
+      },
+      "states": {
+        "python_code+chemistry_spec": [
+          "[10]:[('che', 1.0)]",
+          "[10]:[('pyt', 1.0)]"
+        ],
+        "arabic_ipa+greek_ipa": [
+          "[11]:[('gre', 0.76), ('ger', 0.24)]",
+          "[11]:[('gre', 0.53), ('ara', 0.47)]"
+        ],
+        "german_ipa+json_hex": [
+          "[11]:[('ger', 0.65), ('jso', 0.35)]",
+          "[11]:[('ger', 0.61), ('jso', 0.39)]"
+        ],
+        "python_code+greek_ipa": [
+          "[10]:[('gre', 1.0)]",
+          "[11]:[('pyt', 0.58), ('gre', 0.42)]"
+        ],
+        "chemistry_spec+arabic_ipa": [
+          "[10]:[('ger', 1.0)]",
+          "[11]:[('che', 0.54), ('ara', 0.46)]"
+        ],
+        "german_ipa+python_code": [
+          "[11]:[('ger', 0.57), ('pyt', 0.43)]",
+          "[10]:[('ger', 1.0)]"
+        ]
+      }
+    },
+    "ood_abstained": 24,
+    "ood_max_mf_drift": 0.0
+  },
+  "ablation_naive_transformers_crop_without_gdn_restore": {
+    "verified_tokens": 192,
+    "mismatches": 94,
+    "mismatch_rate_pct": 48.96,
+    "rollbacks": 47
+  },
+  "elapsed_s": 638.62,
+  "verdicts": {
+    "KV1_pure_attn_llama3_kv_crop_exact_zero_mismatch": "PASS",
+    "KV2_hybrid_qwen35_kv_gdn_rollback_spec_e2e_beats_unadapted": "FLOP",
+    "KV3_hybrid_target_beats_fp16_pure_mixed_and_zero_ood_drift": "PASS"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}

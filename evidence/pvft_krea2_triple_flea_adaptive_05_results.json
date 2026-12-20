@@ -1,0 +1,116 @@
+{
+  "study_id": "PVFT-KREA2-TRIPLE-FLEA-ADAPTIVE-05",
+  "prereg_sha256": "895f036f0f7f38f583740ef58b194d6e4f6ee0046fe444ead60c4423462b0930",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "energy": {
+    "dynamic_char_sheet": {
+      "32": 0.99029,
+      "20": 0.98459,
+      "16": 0.98127
+    },
+    "style_ref": {
+      "16": 0.99747,
+      "8": 0.99272,
+      "4": 0.98302
+    },
+    "air": {
+      "12": 0.97212,
+      "4": 0.93801
+    }
+  },
+  "mean_latent_cos": {
+    "base": 0.63884,
+    "adaptive_68mb": 0.95871,
+    "uniform_68mb": 0.94537,
+    "compact_41mb": 0.944
+  },
+  "per_prompt": {
+    "gentleman_chimp_dynamic_sheet": {
+      "base_0mb": {
+        "size_mb": 0.0,
+        "compression_x": 0.0,
+        "sample_s": 4.613,
+        "latent_cos_vs_full": 0.64616,
+        "rgb_psnr_vs_full_db": 9.2
+      },
+      "full_triple_1526mb": {
+        "size_mb": 1525.75,
+        "compression_x": 1.0,
+        "sample_s": 4.972,
+        "latent_cos_vs_full": 1.0,
+        "rgb_psnr_vs_full_db": 99.9
+      },
+      "adaptive_triple_75mb": {
+        "size_mb": 74.92,
+        "compression_x": 20.4,
+        "sample_s": 4.998,
+        "latent_cos_vs_full": 0.94989,
+        "rgb_psnr_vs_full_db": 16.12
+      },
+      "uniform_triple_75mb": {
+        "size_mb": 74.92,
+        "compression_x": 20.4,
+        "sample_s": 4.979,
+        "latent_cos_vs_full": 0.92179,
+        "rgb_psnr_vs_full_db": 14.33
+      },
+      "compact_triple_48mb": {
+        "size_mb": 47.67,
+        "compression_x": 32.0,
+        "sample_s": 4.987,
+        "latent_cos_vs_full": 0.91787,
+        "rgb_psnr_vs_full_db": 14.2
+      }
+    },
+    "clockwork_paladin_dynamic_sheet": {
+      "base_0mb": {
+        "size_mb": 0.0,
+        "compression_x": 0.0,
+        "sample_s": 4.25,
+        "latent_cos_vs_full": 0.63151,
+        "rgb_psnr_vs_full_db": 10.14
+      },
+      "full_triple_1526mb": {
+        "size_mb": 1525.75,
+        "compression_x": 1.0,
+        "sample_s": 4.286,
+        "latent_cos_vs_full": 1.0,
+        "rgb_psnr_vs_full_db": 99.9
+      },
+      "adaptive_triple_75mb": {
+        "size_mb": 74.92,
+        "compression_x": 20.4,
+        "sample_s": 4.305,
+        "latent_cos_vs_full": 0.96753,
+        "rgb_psnr_vs_full_db": 18.36
+      },
+      "uniform_triple_75mb": {
+        "size_mb": 74.92,
+        "compression_x": 20.4,
+        "sample_s": 4.325,
+        "latent_cos_vs_full": 0.96894,
+        "rgb_psnr_vs_full_db": 18.53
+      },
+      "compact_triple_48mb": {
+        "size_mb": 47.67,
+        "compression_x": 32.0,
+        "sample_s": 4.336,
+        "latent_cos_vs_full": 0.97013,
+        "rgb_psnr_vs_full_db": 18.64
+      }
+    }
+  },
+  "plates": [
+    "/home/orwel/dev_genius/experiments/kernals/results/krea2_triple_flea_adaptive_05_20261220/krea2_triple_flea_plate_gentleman_chimp_dynamic_sheet.png",
+    "/home/orwel/dev_genius/experiments/kernals/results/krea2_triple_flea_adaptive_05_20261220/krea2_triple_flea_plate_clockwork_paladin_dynamic_sheet.png"
+  ],
+  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/krea2_triple_flea_adaptive_05_20261220/atlas_krea2_triple_flea_adaptive_05.mp4",
+  "elapsed_s": 252.76,
+  "verdicts": {
+    "KD1_adaptive_triple_75mb_19x_clears_0p90_vs_1308mb_dual_teacher": "PASS",
+    "KT2_adaptive_triple_beats_exact_iso_size_uniform_triple": "PASS",
+    "KT3_1080p_plates_mp4_valid_and_zero_temp_bloat": "PASS"
+  },
+  "n_pass": 3,
+  "n_total": 3
+}

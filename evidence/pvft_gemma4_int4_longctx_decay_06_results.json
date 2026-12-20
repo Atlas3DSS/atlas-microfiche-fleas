@@ -1,0 +1,245 @@
+{
+  "study_id": "PVFT-GEMMA4-INT4-LONGCTX-DECAY-06",
+  "prereg_sha256": "0125605dc51face36ffd436090c08d152f0015e865d24a62939c0a708a6d65ef",
+  "gpu": "Tesla V100-PCIE-32GB",
+  "n_quant_linears": 342,
+  "n_quant_params": 3945267200,
+  "bf16": {
+    "pure_nll": 3.75124,
+    "pure_top1": 0.53248,
+    "ood_nll": 3.62411,
+    "long1024_mean": {
+      "full": 2.84356,
+      "head": 2.92034,
+      "mid": 2.27926,
+      "tail": 3.0878
+    }
+  },
+  "damped_int3_recheck": {
+    "raw_int3_g32_nll": 8.13364,
+    "damped_int3_awq_r4_nll": 7.99707,
+    "damped_int3_awq_r4_top1": 0.14304,
+    "damped_int3_awq_recovery_pct": 3.12,
+    "damped_int3_awq_ood_nll": 9.68828,
+    "damped_int3_ood_tax": 6.06418
+  },
+  "raw_int4_g64_nll": 4.71333,
+  "int4_awq_stock": {
+    "pure_nll": 4.62995,
+    "pure_top1": 0.47982,
+    "awq_recovery_pct": 8.67,
+    "ood_nll": 4.29612,
+    "raw_int4_ood_tax": 0.67201,
+    "long1024_mean": {
+      "full": 3.51785,
+      "head": 3.60037,
+      "mid": 2.7157,
+      "tail": 3.87838
+    }
+  },
+  "int4_awq_mf_routed": {
+    "pure_nll": 2.39777,
+    "pure_top1": 0.58514,
+    "wins_vs_bf16": 6,
+    "wins_vs_stock": 6,
+    "route_exact": 46,
+    "per_domain": {
+      "python_code": {
+        "nll": 3.84163,
+        "top1": 0.43504
+      },
+      "json_hex": {
+        "nll": 1.64702,
+        "top1": 0.6998
+      },
+      "chemistry_spec": {
+        "nll": 4.811,
+        "top1": 0.2815
+      },
+      "greek_ipa": {
+        "nll": 1.37539,
+        "top1": 0.72244
+      },
+      "arabic_ipa": {
+        "nll": 1.33517,
+        "top1": 0.68307
+      },
+      "german_ipa": {
+        "nll": 1.3764,
+        "top1": 0.68898
+      }
+    },
+    "ood_abstain": 24,
+    "ood_total": 24,
+    "ood_max_mf_drift": 0.0
+  },
+  "longctx_1024_schedules": {
+    "static": {
+      "mean": {
+        "full": 2.03137,
+        "head": 1.80478,
+        "mid": 1.57969,
+        "tail": 2.37117
+      },
+      "wins_vs_bf16": 6,
+      "per_domain": {
+        "python_code": {
+          "full": 3.46522,
+          "head": 2.58854,
+          "mid": 1.99775,
+          "tail": 4.63959,
+          "n": 1023
+        },
+        "json_hex": {
+          "full": 0.98998,
+          "head": 0.48409,
+          "mid": 0.21012,
+          "tail": 1.63412,
+          "n": 1023
+        },
+        "chemistry_spec": {
+          "full": 4.034,
+          "head": 4.40886,
+          "mid": 3.31887,
+          "tail": 4.20447,
+          "n": 1023
+        },
+        "greek_ipa": {
+          "full": 1.10844,
+          "head": 0.84911,
+          "mid": 1.07991,
+          "tail": 1.25266,
+          "n": 1023
+        },
+        "arabic_ipa": {
+          "full": 1.2853,
+          "head": 1.22484,
+          "mid": 1.52127,
+          "tail": 1.19737,
+          "n": 1023
+        },
+        "german_ipa": {
+          "full": 1.30529,
+          "head": 1.27325,
+          "mid": 1.35021,
+          "tail": 1.29883,
+          "n": 1023
+        }
+      }
+    },
+    "exp300": {
+      "mean": {
+        "full": 2.44164,
+        "head": 1.8387,
+        "mid": 1.74697,
+        "tail": 3.09171
+      },
+      "wins_vs_bf16": 6,
+      "per_domain": {
+        "python_code": {
+          "full": 4.12157,
+          "head": 2.61957,
+          "mid": 2.04816,
+          "tail": 5.91277,
+          "n": 1023
+        },
+        "json_hex": {
+          "full": 1.10324,
+          "head": 0.48404,
+          "mid": 0.22619,
+          "tail": 1.85284,
+          "n": 1023
+        },
+        "chemistry_spec": {
+          "full": 4.36123,
+          "head": 4.43857,
+          "mid": 3.3041,
+          "tail": 4.85209,
+          "n": 1023
+        },
+        "greek_ipa": {
+          "full": 1.62279,
+          "head": 0.88162,
+          "mid": 1.41893,
+          "tail": 2.09624,
+          "n": 1023
+        },
+        "arabic_ipa": {
+          "full": 1.65297,
+          "head": 1.20635,
+          "mid": 1.7358,
+          "tail": 1.83521,
+          "n": 1023
+        },
+        "german_ipa": {
+          "full": 1.78803,
+          "head": 1.40206,
+          "mid": 1.74866,
+          "tail": 2.00112,
+          "n": 1023
+        }
+      }
+    },
+    "step_cut512": {
+      "mean": {
+        "full": 2.56985,
+        "head": 1.80478,
+        "mid": 1.57969,
+        "tail": 3.44918
+      },
+      "wins_vs_bf16": 5,
+      "per_domain": {
+        "python_code": {
+          "full": 4.43794,
+          "head": 2.58854,
+          "mid": 1.99775,
+          "tail": 6.58693,
+          "n": 1023
+        },
+        "json_hex": {
+          "full": 1.18357,
+          "head": 0.48409,
+          "mid": 0.21012,
+          "tail": 2.02166,
+          "n": 1023
+        },
+        "chemistry_spec": {
+          "full": 4.6238,
+          "head": 4.40886,
+          "mid": 3.31887,
+          "tail": 5.38523,
+          "n": 1023
+        },
+        "greek_ipa": {
+          "full": 1.67237,
+          "head": 0.84911,
+          "mid": 1.07991,
+          "tail": 2.38163,
+          "n": 1023
+        },
+        "arabic_ipa": {
+          "full": 1.75836,
+          "head": 1.22484,
+          "mid": 1.52127,
+          "tail": 2.14441,
+          "n": 1023
+        },
+        "german_ipa": {
+          "full": 1.74307,
+          "head": 1.27325,
+          "mid": 1.35021,
+          "tail": 2.17525,
+          "n": 1023
+        }
+      }
+    }
+  },
+  "elapsed_s": 425.97,
+  "verdicts": {
+    "GL1_gemma4_int4_longctx_1024_beats_bf16_and_stock": "PASS",
+    "GL2_gemma4_int4_alpha_decay_scheduler_comparison": "FLOP",
+    "GL3_gemma4_int4_short_pure_and_24_ood_preserved": "PASS"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}

@@ -1,0 +1,83 @@
+{
+  "study_id": "PVFT-H3-REF2VA-AUDIO-REACTIVE-TRIPLE-FLEA-02",
+  "prereg_sha256": "7e7f7d62ebc328e86dcc696e5eec8cd71c318c3270917075853ad1fe441ae87d",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "energy_captured": {
+    "ref2va": {
+      "4": 0.99712,
+      "2": 0.9891
+    },
+    "motion": {
+      "4": 0.96614,
+      "2": 0.92279
+    },
+    "beatmatch_v5a": {
+      "4": 0.93173,
+      "2": 0.90449
+    }
+  },
+  "arms": {
+    "base_4step_0mb": {
+      "size_mb": 0.0,
+      "compression_x": 0.0,
+      "ms": 810.51,
+      "vid_cos_vs_full_2254mb": 0.56773,
+      "aud_cos_vs_full_2254mb": 0.77114,
+      "rgb_psnr_vs_full_2254mb_db": 11.33,
+      "motion_l1": 0.03828,
+      "audio_rms": 0.14234
+    },
+    "full_triple_2254mb": {
+      "size_mb": 2254.15,
+      "compression_x": 1.0,
+      "ms": 1315.59,
+      "vid_cos_vs_full_2254mb": 0.99999,
+      "aud_cos_vs_full_2254mb": 1.0,
+      "rgb_psnr_vs_full_2254mb_db": 99.9,
+      "motion_l1": 0.04009,
+      "audio_rms": 0.25823
+    },
+    "triple_flea_22mb_102x": {
+      "size_mb": 22.24,
+      "compression_x": 101.4,
+      "ms": 1159.8,
+      "vid_cos_vs_full_2254mb": 0.91289,
+      "aud_cos_vs_full_2254mb": 0.99298,
+      "rgb_psnr_vs_full_2254mb_db": 15.62,
+      "motion_l1": 0.03935,
+      "audio_rms": 0.257
+    },
+    "pulse_sched_flea_22mb": {
+      "size_mb": 22.24,
+      "compression_x": 101.4,
+      "ms": 1157.12,
+      "vid_cos_vs_full_2254mb": 0.91271,
+      "aud_cos_vs_full_2254mb": 0.98491,
+      "rgb_psnr_vs_full_2254mb_db": 16.71,
+      "motion_l1": 0.04016,
+      "audio_rms": 0.25315
+    },
+    "ultra_triple_11mb_205x": {
+      "size_mb": 11.12,
+      "compression_x": 202.7,
+      "ms": 1161.0,
+      "vid_cos_vs_full_2254mb": 0.92325,
+      "aud_cos_vs_full_2254mb": 0.98918,
+      "rgb_psnr_vs_full_2254mb_db": 16.68,
+      "motion_l1": 0.03869,
+      "audio_rms": 0.25612
+    }
+  },
+  "plate_5col_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_audio_reactive_triple_flea_02_20261220/h3_ref2va_audio_triple_5col_plate.png",
+  "quad_midframe_png": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_audio_reactive_triple_flea_02_20261220/h3_ref2va_audio_triple_quad_midframe.png",
+  "mp4_path": "/home/orwel/dev_genius/experiments/kernals/results/h3_ref2va_audio_reactive_triple_flea_02_20261220/atlas_h3_ref2va_audio_reactive_triple_flea_02.mp4",
+  "mp4_bytes": 5529026,
+  "mp4_sha256": "194ffd7f6b2f125f4ee0487775ad4e05912121667eec868373520917cd085848",
+  "verdicts": {
+    "AR1_triple_flea_22mb_102x_preserves_video_audio_vs_2254mb": "PASS",
+    "AR2_triple_flea_22mb_102x_faster_and_100x_smaller": "PASS",
+    "AR3_real_1080p_mp4_5col_plate_and_stereo_audio_rendered": "PASS"
+  },
+  "n_pass": 3,
+  "n_total": 3
+}

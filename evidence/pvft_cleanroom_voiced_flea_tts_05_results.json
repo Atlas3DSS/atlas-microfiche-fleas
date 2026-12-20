@@ -1,0 +1,92 @@
+{
+  "study_id": "PVFT-CLEANROOM-VOICED-FLEA-TTS-SINGING-05",
+  "license": "Apache-2.0 clean-room",
+  "prereg_sha256": "b109d2b3627cdafc96c183a22c453b3d040a7017c45b2b7eb3e113cf22a1b9ef",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "skeleton_plus_dur_params": 421219,
+  "skeleton_4bit_kb": 205.67,
+  "flea_params": 1218,
+  "flea_fp16_kb": 2.38,
+  "flea_4bit_kb": 0.59,
+  "part1_aligner_vs_whisper_ms": {
+    "n_utterances_1to1": 28,
+    "uniform": 207.28,
+    "trimmed_uniform": 197.62,
+    "energy_only": 185.87,
+    "ctc_viterbi": 83.83
+  },
+  "part2_zero_leakage_voiced_flea_tts": {
+    "fresh_speakers_flea_won_mfcc13": "6/6",
+    "fit_centered_mfcc13_cos_skeleton": -0.0845,
+    "fit_centered_mfcc13_cos_flea": 0.841,
+    "fit_centered_mfcc13_cos_cross_null": 0.0195,
+    "puretext_whisper_wer_skeleton": 0.2888,
+    "puretext_whisper_wer_flea": 0.2984,
+    "singing_melody_wer": 0.0,
+    "singing_zero_clipping": true,
+    "per_speaker": [
+      {
+        "speaker_id": "1272",
+        "puretext_wer_skeleton": 0.2649,
+        "puretext_wer_flea": 0.2659,
+        "learned_f0_hz_median": 131.3,
+        "fit_centered_mfcc13_cos_skeleton": -0.6374,
+        "fit_centered_mfcc13_cos_flea": 0.934,
+        "flea_won_mfcc": true
+      },
+      {
+        "speaker_id": "1988",
+        "puretext_wer_skeleton": 0.0469,
+        "puretext_wer_flea": 0.0625,
+        "learned_f0_hz_median": 186.1,
+        "fit_centered_mfcc13_cos_skeleton": 0.6673,
+        "fit_centered_mfcc13_cos_flea": 0.9039,
+        "flea_won_mfcc": true
+      },
+      {
+        "speaker_id": "1995",
+        "puretext_wer_skeleton": 0.388,
+        "puretext_wer_flea": 0.6233,
+        "learned_f0_hz_median": 191.8,
+        "fit_centered_mfcc13_cos_skeleton": -0.0869,
+        "fit_centered_mfcc13_cos_flea": 0.8449,
+        "flea_won_mfcc": true
+      },
+      {
+        "speaker_id": "260",
+        "puretext_wer_skeleton": 0.3679,
+        "puretext_wer_flea": 0.2607,
+        "learned_f0_hz_median": 168.8,
+        "fit_centered_mfcc13_cos_skeleton": 0.3435,
+        "fit_centered_mfcc13_cos_flea": 0.7756,
+        "flea_won_mfcc": true
+      },
+      {
+        "speaker_id": "2803",
+        "puretext_wer_skeleton": 0.2768,
+        "puretext_wer_flea": 0.2143,
+        "learned_f0_hz_median": 110.5,
+        "fit_centered_mfcc13_cos_skeleton": -0.1857,
+        "fit_centered_mfcc13_cos_flea": 0.9139,
+        "flea_won_mfcc": true
+      },
+      {
+        "speaker_id": "3752",
+        "puretext_wer_skeleton": 0.3885,
+        "puretext_wer_flea": 0.3635,
+        "learned_f0_hz_median": 130.6,
+        "fit_centered_mfcc13_cos_skeleton": -0.6077,
+        "fit_centered_mfcc13_cos_flea": 0.6736,
+        "flea_won_mfcc": true
+      }
+    ]
+  },
+  "elapsed_s": 127.84,
+  "verdicts": {
+    "W5_1_voiced_flea_beats_or_matches_skeleton_wer": "FLOP",
+    "W5_2_fit_only_centered_mfcc13_flea_wins_6of6": "PASS",
+    "W5_3_ctc_aligner_and_melody_singing_demo_clean": "PASS"
+  },
+  "n_pass": 2,
+  "n_total": 3
+}
