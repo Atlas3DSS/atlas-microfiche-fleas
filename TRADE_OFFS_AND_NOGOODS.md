@@ -1,6 +1,6 @@
 # Measured Trade-Offs & Popped Nogoods (`S = 0` Failure Ledger)
 
-Every primitive in this repository was tested against pre-registered binary kill gates (`0444` JSON receipts in `evidence/`). Below are the exact compression-vs-fidelity knees where Fleas and Microfiche hold, and the exact failure modes where they break.
+Every primitive in this repository was tested against pre-registered binary kill gates (`0444` JSON receipts in `evidence/`). Epistemic tag: `certifies_zero_unknowns: false` — all wins and dead ends below are bounded to the tested models, datasets, and finite sample sizes (active LLM interventions scoped `<= 4B`; historical `Qwen2.5-7B` evaluation rows in sealed `0444` receipts are archived pre-policy records with `active_deployment_claim: false`). Below are the exact compression-vs-fidelity knees where Fleas and Microfiche hold, and the exact failure modes where they break.
 
 ---
 
@@ -17,11 +17,11 @@ Every primitive in this repository was tested against pre-registered binary kill
   - **Base-pipeline ceiling:** A Flea faithfully tracks its teacher LoRA stack on the base diffusion model; it does **not** fix upstream base-model artifacts (e.g., `2-NFE` motion smear or short `39`-frame `1.625 s` audio truncation outside MiniMax-H3's native `124`-frame `17k+5` trained grid).
 
 ### B. LLM Microfiche + Damped AWQ (`microfiche_wire.py`, `awq_thin_svd.py`, `belnap_router.py`)
-- **Sweet spot:** Domain-specialized serving on `INT4-g64` compressed weights (`3.76×` smaller than FP16/BF16) across up to `1,024` resident domains (`26.03 MB` total VRAM for `1,024` `o_proj@r1` tiles) with exact `0.000000` OOD drift via Belnap `[00]` abstention.
+- **Sweet spot (`<= 4B` active scope):** Domain-specialized serving on `INT4-g64` compressed weights (`3.76×` smaller than FP16/BF16) across up to `1,024` resident domains (`26.03 MB` total VRAM for `1,024` `o_proj@r1` tiles) with `0.000000` measured OOD drift (`0-ULP` logit diff when Belnap `[00]` routes zero adapter weight on tested OOD inputs).
 - **Known trade-offs:**
-  - **OOD quantization floor:** Even with exact `0.000000` Microfiche drift on French/Spanish/Italian OOD prose, the underlying `INT4-g64 + r=4 AWQ` base pays a small `+0.048` to `+0.067` nat OOD tax vs full FP16 (`INT3-g32` pays `+0.485` nats on Qwen3.5-4B and `+6.064` nats on Gemma-4-E4B).
+  - **OOD quantization floor:** Even with `0.000000` measured Microfiche drift (`0-ULP` on `[00]` abstain) on tested French/Spanish/Italian OOD prose, the underlying `INT4-g64 + r=4 AWQ` base pays a small `+0.048` to `+0.067` nat OOD tax vs full FP16 (`INT3-g32` pays `+0.485` nats on Qwen3.5-4B and `+6.064` nats on Gemma-4-E4B).
   - **Mixed-domain `[11]` superposition cap:** Branchless Rank-6 `[AWQ_r4 | w_a*MF_a | w_b*MF_b]` caps active simultaneous tiles at `<=2` per token (`10.13 us` CUDA Graph vs `9.80 us` Rank-5). Blending `>=3` domains simultaneously falls back to top-2 NNLS weights.
-  - **Long-context architecture split:** Full-context models (`Qwen3.5` GDN, `Llama-3`, `Qwen2.5`) suffer tail drag under static `alpha=1.0` once KV-cached in-context induction heads warm up — they require `alpha(t) = exp(-t_seg / 300)` (`18/18` wins). Conversely, `5:1` sliding-window `Gemma-4-E4B` (`W=512`) evicts >512 tokens and drops `+0.72` nats if decayed — it requires `static alpha=1.0` (`6/6` wins).
+  - **Long-context architecture split:** Full-context `<= 4B` models (`Qwen3.5-4B` GDN, `Llama-3-3B`; plus archived historical `Qwen2.5-7B` pre-cap record) suffer tail drag under static `alpha=1.0` once KV-cached in-context induction heads warm up — they require `alpha(t) = exp(-t_seg / 300)` (`12/12` active `<= 4B` wins; `18/18` including archived `7B`). Conversely, `5:1` sliding-window `Gemma-4-E4B` (`W=512`) evicts >512 tokens and drops `+0.72` nats if decayed — it requires `static alpha=1.0` (`6/6` wins).
 
 ---
 

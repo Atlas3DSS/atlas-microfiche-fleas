@@ -1,4 +1,4 @@
-"""Clean-room Apache-2.0 voicing-gated acoustic and singing Flea TTS.
+"""Clean-room MITNC-1.0 (zero-GPL) voicing-gated acoustic and singing Flea TTS.
 
 Implements a zero-GPL minimal speech and singing stack:
 - `CleanRoomConv1DSkeleton`: ~206-224 KB (4-bit) Conv1D acoustic
