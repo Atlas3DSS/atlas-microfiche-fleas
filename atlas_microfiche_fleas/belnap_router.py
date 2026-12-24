@@ -172,17 +172,69 @@ class BelnapZipfianRouter:
         self.per_tile_byte_thresh: Dict[str, float] = {}
         self._compiled = False
 
-    def _sig_bytes(self, chunk: bytes) -> int:
+    def _sig_bytes(self, chunk: bytes | memoryview) -> int:
         """Compute keyed 64-bit Blake2b signature for a byte slice."""
         digest = hashlib.blake2b(chunk, digest_size=8, key=self.salt).digest()
         return int.from_bytes(digest, "little")
 
     def _sig_toks(self, toks: Tuple[int, ...]) -> int:
         """Compute keyed 64-bit Blake2b signature for a token tuple."""
-        hasher = hashlib.blake2b(digest_size=8, key=self.salt)
-        for tok in toks:
-            hasher.update(struct.pack("<I", int(tok) & 0xFFFFFFFF))
-        return int.from_bytes(hasher.digest(), "little")
+        packed = struct.pack(
+            f"<{len(toks)}I", *(int(tok) & 0xFFFFFFFF for tok in toks)
+        )
+        digest = hashlib.blake2b(packed, digest_size=8, key=self.salt).digest()
+        return int.from_bytes(digest, "little")
+
+    def _tok_sigs_by_order(
+        self,
+        seq: Sequence[int],
+    ) -> Dict[int, List[int]]:
+        """Precompute keyed Blake2b token n-gram signatures from one pack."""
+        n = len(seq)
+        if n == 0:
+            return {order: [] for order in self.tok_orders}
+        packed = struct.pack(f"<{n}I", *(int(t) & 0xFFFFFFFF for t in seq))
+        b2 = hashlib.blake2b
+        fb = int.from_bytes
+        salt = self.salt
+        out: Dict[int, List[int]] = {}
+        for order in self.tok_orders:
+            limit = max(n - order + 1, 0)
+            span = order * 4
+            out[order] = [
+                fb(
+                    b2(
+                        packed[idx * 4 : idx * 4 + span],
+                        digest_size=8,
+                        key=salt,
+                    ).digest(),
+                    "little",
+                )
+                for idx in range(limit)
+            ]
+        return out
+
+    def _byte_sigs_by_order(self, raw_b: bytes) -> Dict[int, List[int]]:
+        """Precompute keyed Blake2b byte n-gram signatures once per input."""
+        n = len(raw_b)
+        if n == 0:
+            return {order: [] for order in self.byte_orders}
+        b2 = hashlib.blake2b
+        fb = int.from_bytes
+        salt = self.salt
+        out: Dict[int, List[int]] = {}
+        for order in self.byte_orders:
+            limit = max(n - order + 1, 0)
+            out[order] = [
+                fb(
+                    b2(
+                        raw_b[idx : idx + order], digest_size=8, key=salt
+                    ).digest(),
+                    "little",
+                )
+                for idx in range(limit)
+            ]
+        return out
 
     def add_domain(
         self,
@@ -202,18 +254,14 @@ class BelnapZipfianRouter:
             self._raw_tok[domain] = {o: set() for o in self.tok_orders}
             self._raw_byte[domain] = {o: set() for o in self.byte_orders}
         for seq in token_seqs:
+            sigs = self._tok_sigs_by_order(seq)
             for order in self.tok_orders:
-                limit = max(len(seq) - order + 1, 0)
-                for idx in range(limit):
-                    sig = self._sig_toks(tuple(seq[idx : idx + order]))
-                    self._raw_tok[domain][order].add(sig)
+                self._raw_tok[domain][order].update(sigs[order])
         for txt in texts:
             raw_b = txt[:450].encode("utf-8", errors="ignore")
+            bsigs = self._byte_sigs_by_order(raw_b)
             for order in self.byte_orders:
-                limit = max(len(raw_b) - order + 1, 0)
-                for idx in range(limit):
-                    sig = self._sig_bytes(raw_b[idx : idx + order])
-                    self._raw_byte[domain][order].add(sig)
+                self._raw_byte[domain][order].update(bsigs[order])
         self._compiled = False
 
     def compile_index(
@@ -288,20 +336,22 @@ class BelnapZipfianRouter:
             for dom in self.domains
         }
 
-    def _score_tok_window(
+    def _score_tok_window_sigs(
         self,
-        seq: Sequence[int],
+        sigs: Dict[int, List[int]],
+        start: int,
+        win_len: int,
     ) -> Tuple[Dict[str, float], int]:
-        """Score a single token window against the inverted index."""
+        """Score a single token window slice using precomputed signatures."""
         acc: Dict[int, float] = defaultdict(float)
         visits = 0
         for order in self.tok_orders:
             post = self._tok_postings[order]
             idf = self._tok_idf[order]
-            tot = max(len(seq) - order + 1, 1)
-            weight = self.tok_w[order] / float(tot)
-            for idx in range(max(len(seq) - order + 1, 0)):
-                sig = self._sig_toks(tuple(seq[idx : idx + order]))
+            n_ngrams = max(win_len - order + 1, 0)
+            weight = self.tok_w[order] / float(max(n_ngrams, 1))
+            order_sigs = sigs[order]
+            for sig in order_sigs[start : start + n_ngrams]:
                 tids = post.get(sig)
                 if tids is not None:
                     contrib = weight * idf[sig]
@@ -309,46 +359,60 @@ class BelnapZipfianRouter:
                     for tid in tids:
                         acc[tid] += contrib
         return {self.domains[tid]: val for tid, val in acc.items()}, visits
+
+    def _score_tok_window(
+        self,
+        seq: Sequence[int],
+    ) -> Tuple[Dict[str, float], int]:
+        """Score a single token window against the inverted index."""
+        sigs = self._tok_sigs_by_order(seq)
+        return self._score_tok_window_sigs(sigs, 0, len(seq))
 
     def _score_tok_subwindows(
         self,
         seq: Sequence[int],
     ) -> Tuple[Dict[str, float], int]:
         """Compute max token-channel score across overlapping windows."""
-        if len(seq) <= self.tok_subwindow:
-            return self._score_tok_window(seq)
+        sigs = self._tok_sigs_by_order(seq)
+        n = len(seq)
+        if n <= self.tok_subwindow:
+            return self._score_tok_window_sigs(sigs, 0, n)
         best: Dict[str, float] = {}
         total_visits = 0
         stride = max(self.tok_subwindow // 2, 1)
-        for start in range(0, len(seq) - self.tok_subwindow + 1, stride):
-            sc, vis = self._score_tok_window(
-                seq[start : start + self.tok_subwindow]
+        for start in range(0, n - self.tok_subwindow + 1, stride):
+            sc, vis = self._score_tok_window_sigs(
+                sigs, start, self.tok_subwindow
             )
             total_visits += vis
             for dom, val in sc.items():
                 if val > best.get(dom, 0.0):
                     best[dom] = val
-        sc, vis = self._score_tok_window(seq[-self.tok_subwindow :])
+        sc, vis = self._score_tok_window_sigs(
+            sigs, n - self.tok_subwindow, self.tok_subwindow
+        )
         total_visits += vis
         for dom, val in sc.items():
             if val > best.get(dom, 0.0):
                 best[dom] = val
         return best, total_visits
 
-    def _score_byte_window(
+    def _score_byte_window_sigs(
         self,
-        raw_b: bytes,
+        sigs: Dict[int, List[int]],
+        start: int,
+        win_len: int,
     ) -> Tuple[Dict[str, float], int]:
-        """Score a single UTF-8 byte window against the byte index."""
+        """Score a single byte window slice using precomputed signatures."""
         acc: Dict[int, float] = defaultdict(float)
         visits = 0
         for order in self.byte_orders:
             post = self._byte_postings[order]
             idf = self._byte_idf[order]
-            tot = max(len(raw_b) - order + 1, 1)
-            weight = self.byte_w[order] / float(tot)
-            for idx in range(max(len(raw_b) - order + 1, 0)):
-                sig = self._sig_bytes(raw_b[idx : idx + order])
+            n_ngrams = max(win_len - order + 1, 0)
+            weight = self.byte_w[order] / float(max(n_ngrams, 1))
+            order_sigs = sigs[order]
+            for sig in order_sigs[start : start + n_ngrams]:
                 tids = post.get(sig)
                 if tids is not None:
                     contrib = weight * idf[sig]
@@ -356,6 +420,14 @@ class BelnapZipfianRouter:
                     for tid in tids:
                         acc[tid] += contrib
         return {self.domains[tid]: val for tid, val in acc.items()}, visits
+
+    def _score_byte_window(
+        self,
+        raw_b: bytes,
+    ) -> Tuple[Dict[str, float], int]:
+        """Score a single UTF-8 byte window against the byte index."""
+        sigs = self._byte_sigs_by_order(raw_b)
+        return self._score_byte_window_sigs(sigs, 0, len(raw_b))
 
     def _score_byte_subwindows(
         self,
@@ -363,20 +435,24 @@ class BelnapZipfianRouter:
     ) -> Tuple[Dict[str, float], int]:
         """Compute max byte-channel score across overlapping windows."""
         raw_b = text[:640].encode("utf-8", errors="ignore")
-        if len(raw_b) <= self.byte_subwindow:
-            return self._score_byte_window(raw_b)
+        sigs = self._byte_sigs_by_order(raw_b)
+        n = len(raw_b)
+        if n <= self.byte_subwindow:
+            return self._score_byte_window_sigs(sigs, 0, n)
         best: Dict[str, float] = {}
         total_visits = 0
         stride = max(self.byte_subwindow // 2, 1)
-        for start in range(0, len(raw_b) - self.byte_subwindow + 1, stride):
-            sc, vis = self._score_byte_window(
-                raw_b[start : start + self.byte_subwindow]
+        for start in range(0, n - self.byte_subwindow + 1, stride):
+            sc, vis = self._score_byte_window_sigs(
+                sigs, start, self.byte_subwindow
             )
             total_visits += vis
             for dom, val in sc.items():
                 if val > best.get(dom, 0.0):
                     best[dom] = val
-        sc, vis = self._score_byte_window(raw_b[-self.byte_subwindow :])
+        sc, vis = self._score_byte_window_sigs(
+            sigs, n - self.byte_subwindow, self.byte_subwindow
+        )
         total_visits += vis
         for dom, val in sc.items():
             if val > best.get(dom, 0.0):

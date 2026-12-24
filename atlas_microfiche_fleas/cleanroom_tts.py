@@ -14,6 +14,7 @@ Implements a zero-GPL minimal speech and singing stack:
 
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 from typing import Tuple
 
@@ -52,6 +53,46 @@ def mel_to_hz(mel: np.ndarray) -> np.ndarray:
     return 700.0 * (10.0 ** (mel / 2595.0) - 1.0)
 
 
+@lru_cache(maxsize=16)
+def _cached_mel_filterbank(
+    sr: int,
+    n_fft: int,
+    n_mels: int,
+) -> np.ndarray:
+    """Build and cache an immutable row-normalized Mel filterbank LUT (T1)."""
+    freqs = np.linspace(0.0, sr / 2.0, n_fft // 2 + 1)
+    mel_lo = float(hz_to_mel(np.array([50.0]))[0])
+    mel_hi = float(hz_to_mel(np.array([sr / 2.0 - 200.0]))[0])
+    mels = np.linspace(mel_lo, mel_hi, n_mels + 2)
+    hz_pts = mel_to_hz(mels)
+    fb = np.zeros((n_mels, len(freqs)), dtype=np.float32)
+    for idx in range(n_mels):
+        lo, mid, hi = hz_pts[idx], hz_pts[idx + 1], hz_pts[idx + 2]
+        up = (freqs - lo) / max(mid - lo, 1e-6)
+        down = (hi - freqs) / max(hi - mid, 1e-6)
+        fb[idx] = np.clip(np.minimum(up, down), 0.0, 1.0)
+    fb /= np.clip(fb.sum(axis=1, keepdims=True), 1e-6, None)
+    fb.setflags(write=False)
+    return fb
+
+
+@lru_cache(maxsize=16)
+def _cached_vocoder_lut(
+    n_fft: int,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Cache immutable (Hann window, Hann^2, cepstral minimum-phase lift) LUT."""
+    win = np.hanning(n_fft).astype(np.float32)
+    win2 = (win ** 2).astype(np.float32)
+    lift = np.zeros(n_fft, dtype=np.float64)
+    lift[0] = 1.0
+    lift[1 : n_fft // 2] = 2.0
+    lift[n_fft // 2] = 1.0
+    win.setflags(write=False)
+    win2.setflags(write=False)
+    lift.setflags(write=False)
+    return win, win2, lift
+
+
 def build_mel_filterbank(
     sr: int = SR,
     n_fft: int = N_FFT,
@@ -67,19 +108,7 @@ def build_mel_filterbank(
     Returns:
         Float32 filterbank matrix of shape `[n_mels, n_fft // 2 + 1]`.
     """
-    freqs = np.linspace(0.0, sr / 2.0, n_fft // 2 + 1)
-    mel_lo = float(hz_to_mel(np.array([50.0]))[0])
-    mel_hi = float(hz_to_mel(np.array([sr / 2.0 - 200.0]))[0])
-    mels = np.linspace(mel_lo, mel_hi, n_mels + 2)
-    hz_pts = mel_to_hz(mels)
-    fb = np.zeros((n_mels, len(freqs)), dtype=np.float32)
-    for idx in range(n_mels):
-        lo, mid, hi = hz_pts[idx], hz_pts[idx + 1], hz_pts[idx + 2]
-        up = (freqs - lo) / max(mid - lo, 1e-6)
-        down = (hi - freqs) / max(hi - mid, 1e-6)
-        fb[idx] = np.clip(np.minimum(up, down), 0.0, 1.0)
-    fb /= np.clip(fb.sum(axis=1, keepdims=True), 1e-6, None)
-    return fb
+    return _cached_mel_filterbank(int(sr), int(n_fft), int(n_mels)).copy()
 
 
 class CleanRoomConv1DSkeleton(nn.Module):
@@ -217,7 +246,7 @@ def vocode_64band_minphase_24k(
     rng = np.random.default_rng(seed)
     n_frames = int(log_mel.shape[0])
     n_samples = n_frames * hop + n_fft
-    fb = build_mel_filterbank(sr=sr, n_fft=n_fft, n_mels=log_mel.shape[1])
+    fb = _cached_mel_filterbank(int(sr), int(n_fft), int(log_mel.shape[1]))
 
     frame_pos = np.arange(n_frames) * hop
     sample_pos = np.arange(n_samples)
@@ -236,32 +265,37 @@ def vocode_64band_minphase_24k(
         np.float32
     )
 
-    win = np.hanning(n_fft).astype(np.float32)
+    win, win2, lift = _cached_vocoder_lut(int(n_fft))
     out = np.zeros(n_samples, dtype=np.float32)
     norm = np.zeros(n_samples, dtype=np.float32)
 
-    for fi in range(n_frames):
-        start = fi * hop
-        frame = exc[start : start + n_fft] * win
-        spec_exc = np.fft.rfft(frame)
+    if n_frames > 0:
+        frames = (
+            np.lib.stride_tricks.sliding_window_view(exc, n_fft)[::hop][
+                :n_frames
+            ]
+            * win[None, :]
+        )
+        spec_exc = np.fft.rfft(frames, axis=-1)
         mag_lin = np.clip(
-            np.exp(np.clip(log_mel[fi], -12.0, 6.0)) @ fb, 1e-5, 1e4
+            np.exp(np.clip(log_mel, -12.0, 6.0)) @ fb, 1e-5, 1e4
         )
         log_mag = np.log(mag_lin)
-        full_log = np.concatenate([log_mag, log_mag[-2:0:-1]])
-        cep = np.fft.ifft(full_log).real
-        lift = np.zeros_like(cep)
-        lift[0] = 1.0
-        lift[1 : n_fft // 2] = 2.0
-        lift[n_fft // 2] = 1.0
-        minphase_spec = np.exp(np.fft.fft(cep * lift)[: n_fft // 2 + 1])
-
+        full_log = np.concatenate([log_mag, log_mag[:, -2:0:-1]], axis=-1)
+        cep = np.fft.ifft(full_log, axis=-1).real
+        minphase_spec = np.exp(
+            np.fft.fft(cep * lift[None, :], axis=-1)[:, : n_fft // 2 + 1]
+        )
         exc_unit = spec_exc / np.clip(np.abs(spec_exc), 1e-5, None)
-        y_frame = np.fft.irfft(
-            exc_unit * minphase_spec, n=n_fft
-        ).real.astype(np.float32)
-        out[start : start + n_fft] += y_frame * win
-        norm[start : start + n_fft] += win ** 2
+        y_frames = (
+            np.fft.irfft(exc_unit * minphase_spec, n=n_fft, axis=-1)
+            .real.astype(np.float32)
+            * win[None, :]
+        )
+        for fi in range(n_frames):
+            start = fi * hop
+            out[start : start + n_fft] += y_frames[fi]
+            norm[start : start + n_fft] += win2
 
     out = out / np.clip(norm, 1e-4, None)
     peak = float(np.max(np.abs(out))) if len(out) else 1.0

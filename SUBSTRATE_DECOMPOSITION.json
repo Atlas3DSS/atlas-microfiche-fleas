@@ -1,0 +1,284 @@
+{
+  "schema": "atlas_phase2_substrate_decomposition/v1",
+  "repo": "atlas-microfiche-fleas",
+  "phase": "phase2_atomic_substrate_decomposition",
+  "transition": "t1->t2",
+  "t1_commit_sha": "8f5e08c",
+  "status": "DECOMPOSED_PUSHED_DOWN",
+  "note": "Pushed BelnapZipfianRouter n-gram hashing from per-token struct.pack + repeated overlapping-subwindow re-hashing down to single-pack precomputed T1 signature tables (1.39x faster build, 2.00x faster routing, 100% bit-exact), and pushed cleanroom_tts Mel filterbank + cepstral minimum-phase vocoding to T1 cached LUTs + batched vectorized FFT (1.33x faster, max_abs_diff=9.31e-9). Zero 0444 sealed evidence files modified.",
+  "certifies_zero_unknowns": false,
+  "hardware_and_runtime": {
+    "os": "Linux",
+    "python": "python3 + torch CPU venv",
+    "dependencies": [
+      "numpy",
+      "torch",
+      "python_stdlib"
+    ],
+    "gpu_required": false
+  },
+  "sealed_files_policy": {
+    "sealed_0444_files_modified": 0,
+    "preexisting_sealed_evidence_scan_note": "evidence/pvft_4family_burling_multiseed_power_08_results.json (mode 0444, SHA256-pinned) contains 4 pre-existing rounded exact_two_sided_p: 0.0 entries flagged by atlas_crap_delta.cli scan; file preserved byte-identical per strict 0444 sealed-evidence rule (0 FAIL on all writable source/doc/test files)."
+  },
+  "tier_summary": {
+    "T0_VL_EXACT": [
+      "atlas_microfiche_fleas/flea_svd.py:FleaDistillReport",
+      "atlas_microfiche_fleas/flea_svd.py:StepSchedule",
+      "atlas_microfiche_fleas/microfiche_wire.py:LongContextAlphaPolicy",
+      "atlas_microfiche_fleas/plato_key.py:recommended_taps_for_architecture",
+      "atlas_microfiche_fleas/plato_key.py:PlatoKeyVerdict",
+      "atlas_microfiche_fleas/plato_key.py:MultiTapPlatoKey.register_verified_tile",
+      "atlas_microfiche_fleas/repro.py:set_deterministic_seed",
+      "atlas_microfiche_fleas/repro.py:collect_repro_metadata"
+    ],
+    "T1_NGRAM_LUT": [
+      "atlas_microfiche_fleas/belnap_router.py:BelnapRouteDecision",
+      "atlas_microfiche_fleas/belnap_router.py:_non_latin_non_ipa_frac",
+      "atlas_microfiche_fleas/belnap_router.py:BelnapZipfianRouter",
+      "atlas_microfiche_fleas/cleanroom_tts.py:_cached_mel_filterbank",
+      "atlas_microfiche_fleas/cleanroom_tts.py:_cached_vocoder_lut",
+      "atlas_microfiche_fleas/cleanroom_tts.py:build_mel_filterbank"
+    ],
+    "T2_LOW_LEVEL_KERNEL": [
+      "atlas_microfiche_fleas/__init__.py",
+      "atlas_microfiche_fleas/belnap_router.py:nnls_top2_unmix",
+      "atlas_microfiche_fleas/cleanroom_tts.py:hz_to_mel",
+      "atlas_microfiche_fleas/cleanroom_tts.py:mel_to_hz",
+      "atlas_microfiche_fleas/cleanroom_tts.py:vocode_64band_minphase_24k",
+      "atlas_microfiche_fleas/flea_svd.py:pack_int4_nibbles",
+      "atlas_microfiche_fleas/flea_svd.py:unpack_int4_nibbles",
+      "atlas_microfiche_fleas/flea_svd.py:_find_lora_pairs",
+      "atlas_microfiche_fleas/flea_svd.py:distill_lora_state_dict",
+      "atlas_microfiche_fleas/awq_thin_svd.py:AWQRepairReport",
+      "atlas_microfiche_fleas/awq_thin_svd.py:quantize_symmetric_group",
+      "atlas_microfiche_fleas/awq_thin_svd.py:compute_damped_awq_thin_svd",
+      "atlas_microfiche_fleas/microfiche_wire.py:_pack_rowwise_int4",
+      "atlas_microfiche_fleas/microfiche_wire.py:_unpack_rowwise_int4",
+      "atlas_microfiche_fleas/microfiche_wire.py:MicroficheSheet",
+      "atlas_microfiche_fleas/microfiche_wire.py:fused_rank6_oproj_forward",
+      "atlas_microfiche_fleas/plato_key.py:MultiTapPlatoKey",
+      "examples/distill_any_lora.py",
+      "examples/run_microfiche_demo.py",
+      "tests/test_atomic_tools.py:TestAtomicTools"
+    ],
+    "T3_MINIMAL_NEURAL_RESIDUAL": [
+      "atlas_microfiche_fleas/cleanroom_tts.py:CleanRoomConv1DSkeleton",
+      "atlas_microfiche_fleas/cleanroom_tts.py:VoicingGatedSpeakerFlea"
+    ]
+  },
+  "modules": [
+    {
+      "path": "atlas_microfiche_fleas/__init__.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "Package export surface",
+      "functions": []
+    },
+    {
+      "path": "atlas_microfiche_fleas/belnap_router.py",
+      "tier": "T1_NGRAM_LUT",
+      "substrate": "Zero-torch stdlib Blake2b DF-capped IDF inverted index + NumPy Stage-2 NNLS",
+      "functions": [
+        {
+          "name": "BelnapRouteDecision, _non_latin_non_ipa_frac",
+          "tier": "T1_NGRAM_LUT",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        },
+        {
+          "name": "nnls_top2_unmix",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        },
+        {
+          "name": "BelnapZipfianRouter",
+          "tier": "T1_NGRAM_LUT",
+          "toggle_off_zero_drift": true,
+          "action": "PUSHED_DOWN_SINGLE_PACK_SUBWINDOW_REUSE",
+          "change": "Replaced per-token struct.pack loop and repeated overlapping-subwindow hashing with single struct.pack + precomputed _tok_sigs_by_order/_byte_sigs_by_order slices reused across 50%-stride subwindows",
+          "parity": "router_64dom_exact_match=true (identical state, channel, shortlist, active_tiles, posting_visits)",
+          "measured_delta": {
+            "workload": "64 domains x 144 tokens (3-run median CPU)",
+            "build_t1_ms": 102.525,
+            "build_t2_ms": 73.904,
+            "build_speedup_x": 1.387,
+            "route_t1_ms": 86.003,
+            "route_t2_ms": 43.033,
+            "route_speedup_x": 1.999
+          },
+          "kill_predicate": "Reject if any routing state, shortlist, active_tiles, or posting_visits differs from t=1 or OOD [00] fails to abstain"
+        }
+      ]
+    },
+    {
+      "path": "atlas_microfiche_fleas/cleanroom_tts.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "T1 cached Mel/cepstral LUTs + T2 batched FFT minimum-phase vocoder + T3 ~206KB Conv1D skeleton & ~1.8KB Toggle-OFF=0.0 speaker Flea",
+      "functions": [
+        {
+          "name": "hz_to_mel, mel_to_hz",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        },
+        {
+          "name": "_cached_mel_filterbank, _cached_vocoder_lut, build_mel_filterbank",
+          "tier": "T1_NGRAM_LUT",
+          "action": "PUSHED_DOWN_T2_TO_T1",
+          "change": "Memoized immutable Mel filterbank, Hann/Hann^2 windows, and minimum-phase cepstral lift vector"
+        },
+        {
+          "name": "vocode_64band_minphase_24k",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "PUSHED_DOWN_BATCHED_FFT_AND_T1_LUT",
+          "change": "Replaced per-frame Python rfft/ifft/fft/irfft loop and per-frame lift allocation with batched vectorized NumPy FFTs + T1 cached LUTs while preserving exact RNG draw sequence",
+          "parity": "vocoder_200f_max_abs_diff=9.313e-9 (~0.08 ULP float32)",
+          "measured_delta": {
+            "workload": "200-frame 24kHz synthesis (3-run median CPU)",
+            "t1_ms": 33.101,
+            "t2_ms": 24.953,
+            "speedup_x": 1.327
+          },
+          "kill_predicate": "Reject if max_abs_diff > 1e-6 vs t=1 or peak > 0.96 or non-finite output"
+        },
+        {
+          "name": "CleanRoomConv1DSkeleton",
+          "tier": "T3_MINIMAL_NEURAL_RESIDUAL",
+          "action": "RETAINED_NEURAL_RESIDUAL",
+          "justification": "~206-224 KB 4-bit Conv1D acoustic backbone (<<4B ceiling) maps phoneme/PanPhon-24 frames to 64-band log-mel, log-F0, and voicing."
+        },
+        {
+          "name": "VoicingGatedSpeakerFlea",
+          "tier": "T3_MINIMAL_NEURAL_RESIDUAL",
+          "toggle_off_zero_drift": true,
+          "action": "RETAINED_NEURAL_RESIDUAL",
+          "justification": "~0.6-1.8 KB 4-bit voicing-gated low-rank speaker adapter initialized to exact zero delta (Toggle-OFF=0.0)."
+        }
+      ]
+    },
+    {
+      "path": "atlas_microfiche_fleas/flea_svd.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "T0 StepSchedule + T2 Torch QR-SVD and INT4 offset-+8 nibble pack/unpack",
+      "functions": [
+        {
+          "name": "FleaDistillReport, StepSchedule",
+          "tier": "T0_VL_EXACT",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        },
+        {
+          "name": "pack_int4_nibbles, unpack_int4_nibbles, _find_lora_pairs, distill_lora_state_dict",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "ALREADY_MINIMAL_ATOMIC",
+          "kill_predicate": "Reject if pack/unpack roundtrip error != 0.0"
+        }
+      ]
+    },
+    {
+      "path": "atlas_microfiche_fleas/awq_thin_svd.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "Torch symmetric group quantizer and Tikhonov-damped activation-weighted thin-SVD repair with INT2/INT3 cliff guardrails",
+      "functions": [
+        {
+          "name": "AWQRepairReport, quantize_symmetric_group, compute_damped_awq_thin_svd",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "ALREADY_MINIMAL_ATOMIC",
+          "kill_predicate": "Reject if INT2 or Gemma4-INT3 cliff guardrail warnings are omitted"
+        }
+      ]
+    },
+    {
+      "path": "atlas_microfiche_fleas/microfiche_wire.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "T0 LongContextAlphaPolicy + T2 packed 26,656 B/tile INT4 sheet and branchless Rank-6 o_proj forward (Toggle-OFF=0.0)",
+      "functions": [
+        {
+          "name": "LongContextAlphaPolicy",
+          "tier": "T0_VL_EXACT",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        },
+        {
+          "name": "_pack_rowwise_int4, _unpack_rowwise_int4, MicroficheSheet",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "ALREADY_MINIMAL_ATOMIC",
+          "kill_predicate": "Reject if bytes_per_tile != 26656 for Qwen3.5-4B shape"
+        },
+        {
+          "name": "fused_rank6_oproj_forward",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "toggle_off_zero_drift": true,
+          "action": "ALREADY_MINIMAL_ATOMIC",
+          "kill_predicate": "Reject if w_a=0.0, w_b=0.0 abstain drift != 0.0"
+        }
+      ]
+    },
+    {
+      "path": "atlas_microfiche_fleas/plato_key.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "T0 architecture tap LUT & SHA-256 tile pinning + T2 zero-torch NumPy multi-tap subspace residual detector",
+      "functions": [
+        {
+          "name": "recommended_taps_for_architecture, PlatoKeyVerdict",
+          "tier": "T0_VL_EXACT",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        },
+        {
+          "name": "MultiTapPlatoKey",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "ALREADY_MINIMAL_ATOMIC",
+          "kill_predicate": "Reject if tampered tile SHA-256 or deep-layer off-manifold tamper fails to flag"
+        }
+      ]
+    },
+    {
+      "path": "atlas_microfiche_fleas/repro.py",
+      "tier": "T0_VL_EXACT",
+      "substrate": "Deterministic RNG seeding and version receipt capture",
+      "functions": [
+        {
+          "name": "set_deterministic_seed, collect_repro_metadata",
+          "tier": "T0_VL_EXACT",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        }
+      ]
+    },
+    {
+      "path": "examples/distill_any_lora.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "Offline CLI example for 4-bit Flea distillation",
+      "functions": [
+        {
+          "name": "_build_synthetic_lora, parse_args, main",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        }
+      ]
+    },
+    {
+      "path": "examples/run_microfiche_demo.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "Offline CPU end-to-end demo across all primitives",
+      "functions": [
+        {
+          "name": "parse_args, main",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "ALREADY_MINIMAL_ATOMIC"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_atomic_tools.py",
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "Offline deterministic unit test suite (8 tests)",
+      "functions": [
+        {
+          "name": "TestAtomicTools",
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "action": "VERIFIER_UNCHANGED"
+        }
+      ]
+    }
+  ],
+  "limitations_and_unknowns": [
+    "Torch-dependent modules (flea_svd, awq_thin_svd, microfiche_wire, cleanroom_tts nn.Module classes) remain on PyTorch tensors to preserve GPU/CUDA interoperability and exact autograd/safetensors semantics.",
+    "Sealed 0444 evidence files under evidence/ were not modified; evidence/pvft_4family_burling_multiseed_power_08_results.json retains its original rounded exact_two_sided_p: 0.0 fields."
+  ]
+}
